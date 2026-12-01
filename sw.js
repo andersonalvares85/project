@@ -1,9 +1,10 @@
-const CACHE_NAME = 'escala-ponto-v2';
+const CACHE_NAME = 'escala-ponto-v4';
 const ASSETS = [
   './index.html',
   './style.css',
   './script.js',
-  './manifest.json'
+  './manifest.json',
+  './imagem_ponto.png'
 ];
 
 self.addEventListener('install', (event) => {
