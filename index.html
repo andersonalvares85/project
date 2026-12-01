@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#0f172a">
+  <title>Minha Escala & Ponto</title>
+  <link rel="preconnect" href="https://googleapis.com">
+  <link rel="preconnect" href="https://gstatic.com" crossorigin>
+  <link href="https://googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <link rel="manifest" href="manifest.json">
+</head>
+<body>
+
+<div class="app-container">
+  <!-- Barra de Navegação entre Abas -->
+  <nav class="tabs-nav">
+    <button class="tab-btn active" id="tab-calendario" onclick="mudarAba('calendario')">📅 Calendário</button>
+    <button class="tab-btn" id="tab-ponto" onclick="mudarAba('ponto')">⏰ Ponto & Alarme</button>
+  </nav>
+
+  <!-- TELA 1: CALENDÁRIO -->
+  <div id="tela-calendario" class="tela-conteudo">
+    <header>
+      <div class="titulo-area">
+        <span class="subtitulo">Minha Escala</span>
+        <h1 id="mes-ano">Mês Ano</h1>
+      </div>
+      <div class="nav-buttons">
+        <button class="nav-btn" onclick="mudarMes(-1)" aria-label="Mês anterior">&#8592;</button>
+        <button class="nav-btn btn-hoje" onclick="irParaHoje()">Hoje</button>
+        <button class="nav-btn" onclick="mudarMes(1)" aria-label="Próximo mês">&#8594;</button>
+      </div>
+    </header>
+
+    <div class="legenda">
+      <div class="legenda-item"><span class="dot dot-util"></span>Útil</div>
+      <div class="legenda-item"><span class="dot dot-folga"></span>Folga</div>
+      <div class="legenda-item"><span class="dot dot-feriado"></span>Feriado</div>
+    </div>
+
+    <p class="instrucao">Toque em um dia para aplicar a todas as semanas do ano</p>
+
+    <div class="calendario-card">
+      <div class="dias-semana">
+        <div>Dom</div><div>Seg</div><div>Ter</div><div>Qua</div><div>Qui</div><div>Sex</div><div>Sáb</div>
+      </div>
+      <div class="grid-dias" id="calendario"></div>
+    </div>
+
+    <div class="resumo">
+      <div class="resumo-card">
+        <span id="cont-uteis" class="num-util">0</span>
+        <small>Dias Úteis</small>
+      </div>
+      <div class="resumo-card">
+        <span id="cont-folgas" class="num-folga">0</span>
+        <small>Folgas</small>
+      </div>
+      <div class="resumo-card">
+        <span id="cont-feriados" class="num-feriado">0</span>
+        <small>Feriados</small>
+      </div>
+    </div>
+
+    <button class="btn-reset" onclick="resetarAlteracoes()">Restaurar padrão do ano</button>
+  </div>
+
+  <!-- TELA 2: HORÁRIO DE PONTO & ALARME POR DIA DA SEMANA -->
+  <div id="tela-ponto" class="tela-conteudo oculto">
+    <div class="relogio-box">
+      <span class="subtitulo" id="dia-hoje-label">Hoje</span>
+      <div id="relogio-vivo" class="relogio-digital">00:00:00</div>
+      <div id="proximo-ponto-info" class="proximo-info">Monitorando horários</div>
+    </div>
+
+    <!-- Seletor do dia da semana para configurar -->
+    <div class="seletor-dia-ponto">
+      <span class="seletor-titulo">Configurar horários de:</span>
+      <div class="dias-ponto-grid" id="dias-ponto-grid">
+        <button class="btn-dia-ponto" data-dia="0" onclick="selecionarDiaPonto(0)">Dom</button>
+        <button class="btn-dia-ponto" data-dia="1" onclick="selecionarDiaPonto(1)">Seg</button>
+        <button class="btn-dia-ponto" data-dia="2" onclick="selecionarDiaPonto(2)">Ter</button>
+        <button class="btn-dia-ponto" data-dia="3" onclick="selecionarDiaPonto(3)">Qua</button>
+        <button class="btn-dia-ponto" data-dia="4" onclick="selecionarDiaPonto(4)">Qui</button>
+        <button class="btn-dia-ponto" data-dia="5" onclick="selecionarDiaPonto(5)">Sex</button>
+        <button class="btn-dia-ponto" data-dia="6" onclick="selecionarDiaPonto(6)">Sáb</button>
+      </div>
+    </div>
+
+    <div class="ponto-lista">
+      <div class="ponto-item">
+        <div class="ponto-label">
+          <span class="ponto-icone">🟢</span>
+          <div>
+            <strong>Início do Expediente</strong>
+            <small>Entrada no trabalho</small>
+          </div>
+        </div>
+        <input type="time" id="hora-entrada" class="input-hora" onchange="salvarHorariosPonto()">
+      </div>
+
+      <div class="ponto-item">
+        <div class="ponto-label">
+          <span class="ponto-icone">🍽️</span>
+          <div>
+            <strong>Saída para Intervalo</strong>
+            <small>Início do descanso/almoço</small>
+          </div>
+        </div>
+        <input type="time" id="hora-saida-intervalo" class="input-hora" onchange="salvarHorariosPonto()">
+      </div>
+
+      <div class="ponto-item">
+        <div class="ponto-label">
+          <span class="ponto-icone">🔄</span>
+          <div>
+            <strong>Volta do Intervalo</strong>
+            <small>Retorno ao posto</small>
+          </div>
+        </div>
+        <input type="time" id="hora-volta-intervalo" class="input-hora" onchange="salvarHorariosPonto()">
+      </div>
+
+      <div class="ponto-item">
+        <div class="ponto-label">
+          <span class="ponto-icone">🏁</span>
+          <div>
+            <strong>Saída do Expediente</strong>
+            <small>Fim da jornada</small>
+          </div>
+        </div>
+        <input type="time" id="hora-saida" class="input-hora" onchange="salvarHorariosPonto()">
+      </div>
+    </div>
+
+    <button class="btn-copiar-horarios" onclick="copiarParaTodosOsDias()">📋 Copiar este horário para todos os dias</button>
+
+    <div class="config-alarme">
+      <label class="switch-row">
+        <span>Ativar alarme sonoro</span>
+        <input type="checkbox" id="alarme-ativo" checked onchange="salvarConfigGeralAlarme()">
+      </label>
+      <label class="switch-row">
+        <span>Silenciar em dias de Folga/Feriado</span>
+        <input type="checkbox" id="silenciar-folga" checked onchange="salvarConfigGeralAlarme()">
+      </label>
+    </div>
+
+    <button class="btn-testar-som" onclick="tocarAlarme('Teste de Alarme!')">🔔 Testar som do alarme</button>
+  </div>
+</div>
+
+<!-- Aviso visual quando o alarme disparar -->
+<div id="modal-alarme" class="modal-alarme oculto">
+  <div class="modal-card">
+    <div class="modal-icone">⏰</div>
+    <h2 id="modal-titulo">Hora do Ponto!</h2>
+    <p id="modal-desc">Está na hora de registrar seu horário.</p>
+    <button class="btn-parar-alarme" onclick="pararAlarme()">Parar Alarme</button>
+  </div>
+</div>
+
+<script src="script.js"></script>
+<script>
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('./sw.js');
+  }
+</script>
+</body>
+</html>

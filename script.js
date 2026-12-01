@@ -1,0 +1,227 @@
+let dataAtual = new Date();
+let mesExibido = dataAtual.getMonth();
+let anoExibido = dataAtual.getFullYear();
+
+const nomesDiasSemana = ["Domingo", "Segunda-feira", "Terça-feira", "Quarta-feira", "Quinta-feira", "Sexta-feira", "Sábado"];
+const feriadosFixos = ["01-01","04-21","05-01","07-28","09-07","09-08","10-12","11-02","11-15","11-20","12-08","12-25"];
+
+let regrasAnuais = JSON.parse(localStorage.getItem("minhas_regras_anuais_v1")) || {};
+
+function criarHorariosPadrao() {
+  const padrao = {};
+  for (let i = 0; i <= 6; i++) {
+    padrao[i] = { entrada: "08:00", saidaIntervalo: "12:00", voltaIntervalo: "13:00", saida: "17:00" };
+  }
+  return padrao;
+}
+
+let horariosPorDia = JSON.parse(localStorage.getItem("meus_horarios_semana_v1")) || criarHorariosPadrao();
+let configAlarme = JSON.parse(localStorage.getItem("minha_config_alarme_v1")) || { alarmeAtivo: true, silenciarFolga: true };
+let diaPontoSelecionado = dataAtual.getDay();
+
+function mudarAba(aba) {
+  document.getElementById("tela-calendario").classList.toggle("oculto", aba !== "calendario");
+  document.getElementById("tela-ponto").classList.toggle("oculto", aba !== "ponto");
+  document.getElementById("tab-calendario").classList.toggle("active", aba === "calendario");
+  document.getElementById("tab-ponto").classList.toggle("active", aba === "ponto");
+}
+
+function salvarDados() {
+  localStorage.setItem("minhas_regras_anuais_v1", JSON.stringify(regrasAnuais));
+}
+
+function formatarChaveData(ano, mes, dia) {
+  return `${ano}-${String(mes + 1).padStart(2, '0')}-${String(dia).padStart(2, '0')}`;
+}
+
+function obterStatusDia(ano, mes, dia, diaSemana) {
+  const chaveRegra = `${ano}-${diaSemana}`;
+  if (regrasAnuais[chaveRegra]) return regrasAnuais[chaveRegra];
+  const chaveData = formatarChaveData(ano, mes, dia);
+  if (feriadosFixos.includes(chaveData.slice(5))) return "feriado";
+  if (diaSemana === 0 || diaSemana === 6) return "fim-semana";
+  return "util";
+}
+
+function alternarStatusDia(ano, mes, dia, diaSemana) {
+  const chaveRegra = `${ano}-${diaSemana}`;
+  const statusAtual = obterStatusDia(ano, mes, dia, diaSemana);
+  regrasAnuais[chaveRegra] = (statusAtual === "util" || statusAtual === "fim-semana") ? "folga" : (statusAtual === "folga" ? "feriado" : "util");
+  salvarDados();
+  renderizarCalendario();
+}
+
+function renderizarCalendario() {
+  const grid = document.getElementById("calendario");
+  grid.innerHTML = "";
+  document.getElementById("mes-ano").textContent = new Date(anoExibido, mesExibido).toLocaleDateString("pt-BR", { month: "long", year: "numeric" });
+
+  const primeiroDiaSemana = new Date(anoExibido, mesExibido, 1).getDay();
+  const totalDiasMes = new Date(anoExibido, mesExibido + 1, 0).getDate();
+  let contUteis = 0, contFolgas = 0, contFeriados = 0;
+
+  for (let i = 0; i < primeiroDiaSemana; i++) {
+    const vazio = document.createElement("div");
+    vazio.className = "dia vazio";
+    grid.appendChild(vazio);
+  }
+
+  for (let dia = 1; dia <= totalDiasMes; dia++) {
+    const diaSemana = new Date(anoExibido, mesExibido, dia).getDay();
+    const status = obterStatusDia(anoExibido, mesExibido, dia, diaSemana);
+    if (status === "util") contUteis++;
+    if (status === "folga") contFolgas++;
+    if (status === "feriado") contFeriados++;
+
+    const celula = document.createElement("div");
+    celula.className = `dia ${status}`;
+    celula.textContent = dia;
+    if (dia === dataAtual.getDate() && mesExibido === dataAtual.getMonth() && anoExibido === dataAtual.getFullYear()) {
+      celula.classList.add("hoje");
+    }
+    celula.onclick = () => alternarStatusDia(anoExibido, mesExibido, dia, diaSemana);
+    grid.appendChild(celula);
+  }
+
+  document.getElementById("cont-uteis").textContent = contUteis;
+  document.getElementById("cont-folgas").textContent = contFolgas;
+  document.getElementById("cont-feriados").textContent = contFeriados;
+}
+function mudarMes(direcao) {
+  mesExibido += direcao;
+  if (mesExibido < 0) { mesExibido = 11; anoExibido--; }
+  else if (mesExibido > 11) { mesExibido = 0; anoExibido++; }
+  renderizarCalendario();
+}
+
+function irParaHoje() {
+  mesExibido = dataAtual.getMonth();
+  anoExibido = dataAtual.getFullYear();
+  renderizarCalendario();
+}
+
+function resetarAlteracoes() {
+  if (confirm("Deseja apagar todas as suas marcações do ano e voltar ao padrão?")) {
+    regrasAnuais = {};
+    salvarDados();
+    renderizarCalendario();
+  }
+}
+
+function selecionarDiaPonto(diaSemana) {
+  diaPontoSelecionado = diaSemana;
+  document.querySelectorAll(".btn-dia-ponto").forEach(btn => {
+    btn.classList.toggle("ativo", Number(btn.getAttribute("data-dia")) === diaSemana);
+  });
+  const h = horariosPorDia[diaSemana];
+  document.getElementById("hora-entrada").value = h.entrada || "";
+  document.getElementById("hora-saida-intervalo").value = h.saidaIntervalo || "";
+  document.getElementById("hora-volta-intervalo").value = h.voltaIntervalo || "";
+  document.getElementById("hora-saida").value = h.saida || "";
+}
+
+function salvarHorariosPonto() {
+  horariosPorDia[diaPontoSelecionado] = {
+    entrada: document.getElementById("hora-entrada").value,
+    saidaIntervalo: document.getElementById("hora-saida-intervalo").value,
+    voltaIntervalo: document.getElementById("hora-volta-intervalo").value,
+    saida: document.getElementById("hora-saida").value
+  };
+  localStorage.setItem("meus_horarios_semana_v1", JSON.stringify(horariosPorDia));
+}
+
+function copiarParaTodosOsDias() {
+  const nomeDia = nomesDiasSemana[diaPontoSelecionado];
+  if (confirm(`Deseja copiar os horários de ${nomeDia} para TODOS os outros dias da semana?`)) {
+    const atual = horariosPorDia[diaPontoSelecionado];
+    for (let i = 0; i <= 6; i++) horariosPorDia[i] = { ...atual };
+    localStorage.setItem("meus_horarios_semana_v1", JSON.stringify(horariosPorDia));
+    alert("Horários copiados com sucesso!");
+  }
+}
+
+function carregarConfigGeralAlarme() {
+  document.getElementById("alarme-ativo").checked = configAlarme.alarmeAtivo;
+  document.getElementById("silenciar-folga").checked = configAlarme.silenciarFolga;
+}
+
+function salvarConfigGeralAlarme() {
+  configAlarme = {
+    alarmeAtivo: document.getElementById("alarme-ativo").checked,
+    silenciarFolga: document.getElementById("silenciar-folga").checked
+  };
+  localStorage.setItem("minha_config_alarme_v1", JSON.stringify(configAlarme));
+}
+
+let intervaloSom = null;
+let audioCtx = null;
+
+function emitirBipe() {
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+  osc.type = "sine";
+  osc.frequency.setValueAtTime(880, audioCtx.currentTime);
+  osc.frequency.setValueAtTime(1100, audioCtx.currentTime + 0.15);
+  gain.gain.setValueAtTime(0.3, audioCtx.currentTime);
+  gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.4);
+  osc.connect(gain);
+  gain.connect(audioCtx.destination);
+  osc.start();
+  osc.stop(audioCtx.currentTime + 0.4);
+}
+
+function tocarAlarme(mensagem) {
+  document.getElementById("modal-titulo").textContent = mensagem;
+  document.getElementById("modal-alarme").classList.remove("oculto");
+  emitirBipe();
+  if (intervaloSom) clearInterval(intervaloSom);
+  intervaloSom = setInterval(emitirBipe, 1000);
+}
+
+function pararAlarme() {
+  document.getElementById("modal-alarme").classList.add("oculto");
+  if (intervaloSom) { clearInterval(intervaloSom); intervaloSom = null; }
+}
+
+let ultimoMinutoTocado = "";
+
+function atualizarRelogioEVerificarAlarme() {
+  const agora = new Date();
+  const diaHoje = agora.getDay();
+  const hh = String(agora.getHours()).padStart(2, '0');
+  const mm = String(agora.getMinutes()).padStart(2, '0');
+  const ss = String(agora.getSeconds()).padStart(2, '0');
+  const horaMinuto = `${hh}:${mm}`;
+
+  document.getElementById("dia-hoje-label").textContent = `Hoje • ${nomesDiasSemana[diaHoje]}`;
+  document.getElementById("relogio-vivo").textContent = `${hh}:${mm}:${ss}`;
+
+  const statusHoje = obterStatusDia(agora.getFullYear(), agora.getMonth(), agora.getDate(), diaHoje);
+  const ehDiaDescanso = (statusHoje === "folga" || statusHoje === "feriado");
+
+  const infoEl = document.getElementById("proximo-ponto-info");
+  if (ehDiaDescanso && configAlarme.silenciarFolga) {
+    infoEl.textContent = `Hoje é ${statusHoje.toUpperCase()} — Alarmes silenciados`;
+    infoEl.style.color = "#94a3b8";
+  } else {
+    const hHoje = horariosPorDia[diaHoje];
+    infoEl.textContent = `Escala de hoje: ${hHoje.entrada || "--:--"} às ${hHoje.saida || "--:--"}`;
+    infoEl.style.color = "#34d399";
+  }
+
+  if (configAlarme.alarmeAtivo && ss === "00" && ultimoMinutoTocado !== horaMinuto) {
+    if (ehDiaDescanso && configAlarme.silenciarFolga) return;
+    const hHoje = horariosPorDia[diaHoje];
+    if (horaMinuto === hHoje.entrada) { ultimoMinutoTocado = horaMinuto; tocarAlarme("🟢 Início do Expediente!"); }
+    else if (horaMinuto === hHoje.saidaIntervalo) { ultimoMinutoTocado = horaMinuto; tocarAlarme("🍽️ Hora do Intervalo!"); }
+    else if (horaMinuto === hHoje.voltaIntervalo) { ultimoMinutoTocado = horaMinuto; tocarAlarme("🔄 Volta do Intervalo!"); }
+    else if (horaMinuto === hHoje.saida) { ultimoMinutoTocado = horaMinuto; tocarAlarme("🏁 Fim do Expediente!"); }
+  }
+}
+
+renderizarCalendario();
+selecionarDiaPonto(diaPontoSelecionado);
+carregarConfigGeralAlarme();
+setInterval(atualizarRelogioEVerificarAlarme, 1000);
+atualizarRelogioEVerificarAlarme();
