@@ -5,6 +5,38 @@ let anoExibido = dataAtual.getFullYear();
 const nomesDiasSemana = ["Domingo", "Segunda-feira", "Terça-feira", "Quarta-feira", "Quinta-feira", "Sexta-feira", "Sábado"];
 const feriadosFixos = ["01-01","04-21","05-01","07-28","09-07","09-08","10-12","11-02","11-15","11-20","12-08","12-25"];
 
+function obterFeriadosMoveis(ano) {
+  const a = ano % 19;
+  const b = Math.floor(ano / 100);
+  const c = ano % 100;
+  const d = Math.floor(b / 4);
+  const e = b % 4;
+  const f = Math.floor((b + 8) / 25);
+  const g = Math.floor((b - f + 1) / 3);
+  const h = (19 * a + b - d - g + 15) % 30;
+  const i = Math.floor(c / 4);
+  const k = c % 4;
+  const l = (32 + 2 * e + 2 * i - h - k) % 7;
+  const m = Math.floor((a + 11 * h + 22 * l) / 451);
+  const mesPascoa = Math.floor((h + l - 7 * m + 114) / 31) - 1;
+  const diaPascoa = ((h + l - 7 * m + 114) % 31) + 1;
+  const pascoa = new Date(ano, mesPascoa, diaPascoa);
+
+  function deslocarDias(dataBase, dias) {
+    const nova = new Date(dataBase);
+    nova.setDate(nova.getDate() + dias);
+    return `${String(nova.getMonth() + 1).padStart(2, '0')}-${String(nova.getDate()).padStart(2, '0')}`;
+  }
+
+  return [
+    deslocarDias(pascoa, -48),
+    deslocarDias(pascoa, -47),
+    deslocarDias(pascoa, -2),
+    deslocarDias(pascoa, 0),
+    deslocarDias(pascoa, 60)
+  ];
+}
+
 let regrasAnuais = JSON.parse(localStorage.getItem("minhas_regras_anuais_v1")) || {};
 
 function criarHorariosPadrao() {
@@ -37,12 +69,12 @@ function formatarChaveData(ano, mes, dia) {
 function obterStatusDia(ano, mes, dia, diaSemana) {
   const chaveRegra = `${ano}-${diaSemana}`;
   if (regrasAnuais[chaveRegra]) return regrasAnuais[chaveRegra];
-  const chaveData = formatarChaveData(ano, mes, dia);
-  if (feriadosFixos.includes(chaveData.slice(5))) return "feriado";
+  const mesDia = formatarChaveData(ano, mes, dia).slice(5);
+  const feriadosMoveis = obterFeriadosMoveis(ano);
+  if (feriadosFixos.includes(mesDia) || feriadosMoveis.includes(mesDia)) return "feriado";
   if (diaSemana === 0 || diaSemana === 6) return "fim-semana";
   return "util";
 }
-
 function alternarStatusDia(ano, mes, dia, diaSemana) {
   const chaveRegra = `${ano}-${diaSemana}`;
   const statusAtual = obterStatusDia(ano, mes, dia, diaSemana);
@@ -87,6 +119,7 @@ function renderizarCalendario() {
   document.getElementById("cont-folgas").textContent = contFolgas;
   document.getElementById("cont-feriados").textContent = contFeriados;
 }
+
 function mudarMes(direcao) {
   mesExibido += direcao;
   if (mesExibido < 0) { mesExibido = 11; anoExibido--; }
@@ -156,7 +189,8 @@ function salvarConfigGeralAlarme() {
 let intervaloSom = null;
 let audioCtx = null;
 
-function emitirBipe() {
+function emitirBipeEVibracao() {
+  if ("vibrate" in navigator) navigator.vibrate([400, 150, 400]);
   if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
   const osc = audioCtx.createOscillator();
   const gain = audioCtx.createGain();
@@ -174,14 +208,15 @@ function emitirBipe() {
 function tocarAlarme(mensagem) {
   document.getElementById("modal-titulo").textContent = mensagem;
   document.getElementById("modal-alarme").classList.remove("oculto");
-  emitirBipe();
+  emitirBipeEVibracao();
   if (intervaloSom) clearInterval(intervaloSom);
-  intervaloSom = setInterval(emitirBipe, 1000);
+  intervaloSom = setInterval(emitirBipeEVibracao, 1200);
 }
 
 function pararAlarme() {
   document.getElementById("modal-alarme").classList.add("oculto");
   if (intervaloSom) { clearInterval(intervaloSom); intervaloSom = null; }
+  if ("vibrate" in navigator) navigator.vibrate(0);
 }
 
 let ultimoMinutoTocado = "";
