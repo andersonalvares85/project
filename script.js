@@ -3,9 +3,25 @@ let mesExibido = dataAtual.getMonth();
 let anoExibido = dataAtual.getFullYear();
 
 const nomesDiasSemana = ["Domingo", "Segunda-feira", "Terça-feira", "Quarta-feira", "Quinta-feira", "Sexta-feira", "Sábado"];
-const feriadosFixos = ["01-01","04-21","05-01","07-28","09-07","09-08","10-12","11-02","11-15","11-20","12-08","12-25"];
 
-function obterFeriadosMoveis(ano) {
+// Dicionário com data e nome dos feriados fixos
+const feriadosFixosNomes = {
+  "01-01": "Confraternização Universal",
+  "04-21": "Tiradentes",
+  "05-01": "Dia do Trabalho",
+  "07-28": "Adesão do Maranhão à Independência",
+  "09-07": "Independência do Brasil",
+  "09-08": "Aniversário de São Luís",
+  "10-12": "Nossa Senhora Aparecida",
+  "11-02": "Finados",
+  "11-15": "Proclamação da República",
+  "11-20": "Dia da Consciência Negra",
+  "12-08": "Nossa Senhora da Conceição",
+  "12-25": "Natal"
+};
+
+// Retorna um dicionário com data e nome dos feriados móveis do ano
+function obterFeriadosMoveisNomes(ano) {
   const a = ano % 19;
   const b = Math.floor(ano / 100);
   const c = ano % 100;
@@ -28,13 +44,13 @@ function obterFeriadosMoveis(ano) {
     return `${String(nova.getMonth() + 1).padStart(2, '0')}-${String(nova.getDate()).padStart(2, '0')}`;
   }
 
-  return [
-    deslocarDias(pascoa, -48),
-    deslocarDias(pascoa, -47),
-    deslocarDias(pascoa, -2),
-    deslocarDias(pascoa, 0),
-    deslocarDias(pascoa, 60)
-  ];
+  return {
+    [deslocarDias(pascoa, -48)]: "Segunda-feira de Carnaval",
+    [deslocarDias(pascoa, -47)]: "Terça-feira de Carnaval",
+    [deslocarDias(pascoa, -2)]: "Sexta-feira Santa",
+    [deslocarDias(pascoa, 0)]: "Domingo de Páscoa",
+    [deslocarDias(pascoa, 60)]: "Corpus Christi"
+  };
 }
 
 let regrasAnuais = JSON.parse(localStorage.getItem("minhas_regras_anuais_v1")) || {};
@@ -66,12 +82,18 @@ function formatarChaveData(ano, mes, dia) {
   return `${ano}-${String(mes + 1).padStart(2, '0')}-${String(dia).padStart(2, '0')}`;
 }
 
+function obterNomeFeriado(ano, mes, dia) {
+  const mesDia = formatarChaveData(ano, mes, dia).slice(5);
+  if (feriadosFixosNomes[mesDia]) return feriadosFixosNomes[mesDia];
+  const moveis = obterFeriadosMoveisNomes(ano);
+  if (moveis[mesDia]) return moveis[mesDia];
+  return null;
+}
+
 function obterStatusDia(ano, mes, dia, diaSemana) {
   const chaveRegra = `${ano}-${diaSemana}`;
   if (regrasAnuais[chaveRegra]) return regrasAnuais[chaveRegra];
-  const mesDia = formatarChaveData(ano, mes, dia).slice(5);
-  const feriadosMoveis = obterFeriadosMoveis(ano);
-  if (feriadosFixos.includes(mesDia) || feriadosMoveis.includes(mesDia)) return "feriado";
+  if (obterNomeFeriado(ano, mes, dia)) return "feriado";
   if (diaSemana === 0 || diaSemana === 6) return "fim-semana";
   return "util";
 }
@@ -85,7 +107,10 @@ function alternarStatusDia(ano, mes, dia, diaSemana) {
 
 function renderizarCalendario() {
   const grid = document.getElementById("calendario");
+  const listaFeriadosEl = document.getElementById("lista-feriados-mes");
   grid.innerHTML = "";
+  listaFeriadosEl.innerHTML = "";
+
   document.getElementById("mes-ano").textContent = new Date(anoExibido, mesExibido).toLocaleDateString("pt-BR", { month: "long", year: "numeric" });
 
   const primeiroDiaSemana = new Date(anoExibido, mesExibido, 1).getDay();
@@ -101,9 +126,21 @@ function renderizarCalendario() {
   for (let dia = 1; dia <= totalDiasMes; dia++) {
     const diaSemana = new Date(anoExibido, mesExibido, dia).getDay();
     const status = obterStatusDia(anoExibido, mesExibido, dia, diaSemana);
+    const nomeFeriado = obterNomeFeriado(anoExibido, mesExibido, dia);
+
     if (status === "util") contUteis++;
     if (status === "folga") contFolgas++;
     if (status === "feriado") contFeriados++;
+
+    // Se existir um feriado oficial neste dia, adiciona na lista abaixo do calendário
+    if (nomeFeriado) {
+      const tag = document.createElement("div");
+      tag.className = "feriado-tag";
+      const diaFormatado = String(dia).padStart(2, '0');
+      const mesFormatado = String(mesExibido + 1).padStart(2, '0');
+      tag.innerHTML = `<span>🚩</span><div><strong>${diaFormatado}/${mesFormatado}</strong> — ${nomeFeriado}</div>`;
+      listaFeriadosEl.appendChild(tag);
+    }
 
     const celula = document.createElement("div");
     celula.className = `dia ${status}`;
