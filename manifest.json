@@ -1,17 +1,24 @@
 {
   "name": "Minha Escala & Ponto",
   "short_name": "Escala & Ponto",
-  "start_url": "./index.html",
+  "start_url": "/project/index.html",
+  "scope": "/project/",
   "display": "standalone",
   "background_color": "#090d16",
   "theme_color": "#0f172a",
   "orientation": "portrait",
   "icons": [
     {
-      "src": "data:image/svg+xml,%3Csvg xmlns='http://w3.org' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='110' fill='%230f172a'/%3E%3Crect x='96' y='112' width='320' height='304' rx='40' fill='%231e293b' stroke='%2338bdf8' stroke-width='20'/%3E%3Cpath d='M96 192h320' stroke='%2338bdf8' stroke-width='20'/%3E%3Ccircle cx='185' cy='265' r='24' fill='%2310b981'/%3E%3Ccircle cx='256' cy='265' r='24' fill='%23f43f5e'/%3E%3Ccircle cx='327' cy='265' r='24' fill='%2338bdf8'/%3E%3Ccircle cx='185' cy='340' r='24' fill='%2310b981'/%3E%3Ccircle cx='256' cy='340' r='24' fill='%2338bdf8'/%3E%3C/svg%3E",
+      "src": "https://flaticon.com",
       "sizes": "512x512",
-      "type": "image/svg+xml",
-      "purpose": "any maskable"
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "https://flaticon.com",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
     }
   ]
 }
