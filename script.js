@@ -173,8 +173,24 @@ function renderizarCalendario() {
     if (dia === dataAtual.getDate() && mesExibido === dataAtual.getMonth() && anoExibido === dataAtual.getFullYear()) {
       celula.classList.add("hoje");
     }
-    celula.onclick = () => alternarStatusDia(anoExibido, mesExibido, dia, diaSemana);
-    grid.appendChild(celula);
+    const chaveData = formatarChaveData(anoExibido, mesExibido, dia);
+if (excecoesDias[chaveData]) celula.classList.add("excecao");
+
+let timerToque = null;
+let segurou = false;
+
+celula.onpointerdown = () => {
+  segurou = false;
+  timerToque = setTimeout(() => {
+    segurou = true;
+    alterarAnoInteiro(anoExibido, mesExibido, dia, diaSemana);
+  }, 500);
+};
+celula.onpointerup = () => {
+  clearTimeout(timerToque);
+  if (!segurou) alterarDiaUnico(anoExibido, mesExibido, dia, diaSemana);
+};
+celula.onpointerleave = () => clearTimeout(timerToque);
   }
 
   document.getElementById("cont-uteis").textContent = contUteis;
@@ -196,10 +212,42 @@ function irParaHoje() {
 }
 
 function resetarAlteracoes() {
-  if (confirm("Deseja apagar todas as suas marcações do ano e voltar ao padrão?")) {
+  if (confirm("Deseja apagar todas as marcações (dias avulsos e ano) e voltar ao padrão?")) {
     regrasAnuais = {};
+    excecoesDias = {};
     salvarDados();
     renderizarCalendario();
+  }
+}
+
+function exportarBackup() {
+  const dados = { regrasAnuais, excecoesDias, horariosPorDia, configAlarme };
+  const codigo = btoa(encodeURIComponent(JSON.stringify(dados)));
+  navigator.clipboard.writeText(codigo).then(() => {
+    alert("Backup copiado! Cole esse código no seu WhatsApp ou Bloco de Notas para guardar.");
+  }).catch(() => {
+    prompt("Copie o código abaixo para guardar seu backup:", codigo);
+  });
+}
+
+function importarBackup() {
+  const codigo = prompt("Cole aqui o código de backup que você guardou:");
+  if (!codigo) return;
+  try {
+    const dados = JSON.parse(decodeURIComponent(atob(codigo.trim())));
+    if (dados.regrasAnuais) regrasAnuais = dados.regrasAnuais;
+    if (dados.excecoesDias) excecoesDias = dados.excecoesDias;
+    if (dados.horariosPorDia) horariosPorDia = dados.horariosPorDia;
+    if (dados.configAlarme) configAlarme = dados.configAlarme;
+    salvarDados();
+    localStorage.setItem("meus_horarios_semana_v1", JSON.stringify(horariosPorDia));
+    localStorage.setItem("minha_config_alarme_v1", JSON.stringify(configAlarme));
+    renderizarCalendario();
+    selecionarDiaPonto(diaPontoSelecionado);
+    carregarConfigGeralAlarme();
+    alert("Backup restaurado com sucesso!");
+  } catch (e) {
+    alert("Código inválido. Verifique se copiou o texto completo.");
   }
 }
 
