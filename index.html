@@ -40,7 +40,7 @@
       <div class="legenda-item"><span class="dot dot-feriado"></span>Feriado</div>
     </div>
 
-    <p class="instrucao">Toque em um dia para aplicar a todas as semanas do ano</p>
+    <p class="instrucao">Toque rápido: muda 1 dia • Segurar: muda o ano todo</p>
 
     <div class="calendario-card">
       <div class="dias-semana">
@@ -65,7 +65,10 @@
         <small>Feriados</small>
       </div>
     </div>
-
+<div class="backup-grid">
+  <button class="btn-backup" onclick="exportarBackup()">📤 Copiar Backup</button>
+  <button class="btn-backup" onclick="importarBackup()">📥 Restaurar Backup</button>
+</div>
     <button class="btn-reset" onclick="resetarAlteracoes()">Restaurar padrão do ano</button>
   </div>
 

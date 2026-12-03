@@ -74,8 +74,11 @@ function mudarAba(aba) {
   document.getElementById("tab-ponto").classList.toggle("active", aba === "ponto");
 }
 
+let excecoesDias = JSON.parse(localStorage.getItem("minhas_excecoes_dias_v1")) || {};
+
 function salvarDados() {
   localStorage.setItem("minhas_regras_anuais_v1", JSON.stringify(regrasAnuais));
+  localStorage.setItem("minhas_excecoes_dias_v1", JSON.stringify(excecoesDias));
 }
 
 function formatarChaveData(ano, mes, dia) {
@@ -91,16 +94,38 @@ function obterNomeFeriado(ano, mes, dia) {
 }
 
 function obterStatusDia(ano, mes, dia, diaSemana) {
+  const chaveData = formatarChaveData(ano, mes, dia);
+  if (excecoesDias[chaveData]) return excecoesDias[chaveData];
+
   const chaveRegra = `${ano}-${diaSemana}`;
   if (regrasAnuais[chaveRegra]) return regrasAnuais[chaveRegra];
+
   if (obterNomeFeriado(ano, mes, dia)) return "feriado";
   if (diaSemana === 0 || diaSemana === 6) return "fim-semana";
   return "util";
 }
-function alternarStatusDia(ano, mes, dia, diaSemana) {
+function alterarDiaUnico(ano, mes, dia, diaSemana) {
+  const chaveData = formatarChaveData(ano, mes, dia);
+  const statusAtual = obterStatusDia(ano, mes, dia, diaSemana);
+  excecoesDias[chaveData] = proximoCiclo(statusAtual);
+  salvarDados();
+  renderizarCalendario();
+}
+
+function alterarAnoInteiro(ano, mes, dia, diaSemana) {
   const chaveRegra = `${ano}-${diaSemana}`;
   const statusAtual = obterStatusDia(ano, mes, dia, diaSemana);
-  regrasAnuais[chaveRegra] = (statusAtual === "util" || statusAtual === "fim-semana") ? "folga" : (statusAtual === "folga" ? "feriado" : "util");
+  regrasAnuais[chaveRegra] = proximoCiclo(statusAtual);
+
+  // Limpa exceções daquele dia da semana no ano para aplicar a regra geral
+  Object.keys(excecoesDias).forEach(k => {
+    const [a, m, d] = k.split("-").map(Number);
+    if (a === ano && new Date(a, m - 1, d).getDay() === diaSemana) {
+      delete excecoesDias[k];
+    }
+  });
+
+  if ("vibrate" in navigator) navigator.vibrate(60);
   salvarDados();
   renderizarCalendario();
 }
