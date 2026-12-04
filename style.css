@@ -651,3 +651,114 @@ button.nav-btn:active {
   background: transparent !important;
   border: none !important;
 }
+/* --- REGISTRO DE PONTO REAL E BANCO DE HORAS --- */
+.registro-box, .historico-box {
+  background: rgba(15, 23, 42, 0.55);
+  border: 1px solid var(--card-border);
+  border-radius: 18px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.registro-topo, .historico-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.historico-header strong {
+  font-size: 0.85rem;
+  color: var(--text-main);
+}
+
+.saldo-badge {
+  font-size: 0.75rem;
+  font-weight: 800;
+  padding: 4px 10px;
+  border-radius: 20px;
+}
+
+.saldo-badge.neutro { background: rgba(148, 163, 184, 0.15); color: #94a3b8; }
+.saldo-badge.positivo { background: rgba(16, 185, 129, 0.2); color: #34d399; }
+.saldo-badge.negativo { background: rgba(244, 63, 94, 0.2); color: #fb7185; }
+
+.batidas-hoje-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
+
+.batida-card {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--card-border);
+  border-radius: 10px;
+  padding: 8px 4px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.batida-card span { font-size: 0.68rem; color: var(--text-muted); }
+.batida-card strong { font-size: 0.85rem; color: #f8fafc; font-variant-numeric: tabular-nums; }
+
+.registro-acoes {
+  display: grid;
+  grid-template-columns: 1fr 46px;
+  gap: 8px;
+}
+
+.btn-bater {
+  background: var(--folga-gradient);
+  border: none;
+  color: #ffffff;
+  font-weight: 800;
+  font-size: 0.9rem;
+  padding: 12px;
+  border-radius: 12px;
+  cursor: pointer;
+  box-shadow: var(--folga-glow);
+}
+
+.btn-bater:disabled {
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--text-muted);
+  box-shadow: none;
+  cursor: default;
+}
+
+.btn-desfazer {
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid var(--card-border);
+  border-radius: 12px;
+  font-size: 1rem;
+  cursor: pointer;
+}
+
+.lista-historico {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 220px;
+  overflow-y: auto;
+}
+
+.hist-item {
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--card-border);
+  border-radius: 12px;
+  padding: 10px 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.78rem;
+}
+
+.hist-item-info small {
+  display: block;
+  color: var(--text-muted);
+  font-size: 0.7rem;
+  margin-top: 2px;
+}
