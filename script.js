@@ -4,7 +4,6 @@ let anoExibido = dataAtual.getFullYear();
 
 const nomesDiasSemana = ["Domingo", "Segunda-feira", "Terça-feira", "Quarta-feira", "Quinta-feira", "Sexta-feira", "Sábado"];
 
-// Dicionário com data e nome dos feriados fixos
 const feriadosFixosNomes = {
   "01-01": "Confraternização Universal",
   "04-21": "Tiradentes",
@@ -20,40 +19,33 @@ const feriadosFixosNomes = {
   "12-25": "Natal"
 };
 
-// Retorna um dicionário com data e nome dos feriados móveis do ano
 function obterFeriadosMoveisNomes(ano) {
-  const a = ano % 19;
-  const b = Math.floor(ano / 100);
-  const c = ano % 100;
-  const d = Math.floor(b / 4);
-  const e = b % 4;
-  const f = Math.floor((b + 8) / 25);
-  const g = Math.floor((b - f + 1) / 3);
-  const h = (19 * a + b - d - g + 15) % 30;
-  const i = Math.floor(c / 4);
-  const k = c % 4;
-  const l = (32 + 2 * e + 2 * i - h - k) % 7;
+  const a = ano % 19, b = Math.floor(ano / 100), c = ano % 100;
+  const d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25);
+  const g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30;
+  const i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7;
   const m = Math.floor((a + 11 * h + 22 * l) / 451);
   const mesPascoa = Math.floor((h + l - 7 * m + 114) / 31) - 1;
   const diaPascoa = ((h + l - 7 * m + 114) % 31) + 1;
   const pascoa = new Date(ano, mesPascoa, diaPascoa);
 
-  function deslocarDias(dataBase, dias) {
-    const nova = new Date(dataBase);
+  function deslocar(dias) {
+    const nova = new Date(pascoa);
     nova.setDate(nova.getDate() + dias);
     return `${String(nova.getMonth() + 1).padStart(2, '0')}-${String(nova.getDate()).padStart(2, '0')}`;
   }
 
   return {
-    [deslocarDias(pascoa, -48)]: "Segunda-feira de Carnaval",
-    [deslocarDias(pascoa, -47)]: "Terça-feira de Carnaval",
-    [deslocarDias(pascoa, -2)]: "Sexta-feira Santa",
-    [deslocarDias(pascoa, 0)]: "Domingo de Páscoa",
-    [deslocarDias(pascoa, 60)]: "Corpus Christi"
+    [deslocar(-48)]: "Segunda-feira de Carnaval",
+    [deslocar(-47)]: "Terça-feira de Carnaval",
+    [deslocar(-2)]: "Sexta-feira Santa",
+    [deslocar(0)]: "Domingo de Páscoa",
+    [deslocar(60)]: "Corpus Christi"
   };
 }
 
 let regrasAnuais = JSON.parse(localStorage.getItem("minhas_regras_anuais_v1")) || {};
+let excecoesDias = JSON.parse(localStorage.getItem("minhas_excecoes_dias_v1")) || {};
 
 function criarHorariosPadrao() {
   const padrao = {};
@@ -73,9 +65,6 @@ function mudarAba(aba) {
   document.getElementById("tab-calendario").classList.toggle("active", aba === "calendario");
   document.getElementById("tab-ponto").classList.toggle("active", aba === "ponto");
 }
-
-let excecoesDias = JSON.parse(localStorage.getItem("minhas_excecoes_dias_v1")) || {};
-
 function salvarDados() {
   localStorage.setItem("minhas_regras_anuais_v1", JSON.stringify(regrasAnuais));
   localStorage.setItem("minhas_excecoes_dias_v1", JSON.stringify(excecoesDias));
@@ -89,42 +78,39 @@ function obterNomeFeriado(ano, mes, dia) {
   const mesDia = formatarChaveData(ano, mes, dia).slice(5);
   if (feriadosFixosNomes[mesDia]) return feriadosFixosNomes[mesDia];
   const moveis = obterFeriadosMoveisNomes(ano);
-  if (moveis[mesDia]) return moveis[mesDia];
-  return null;
+  return moveis[mesDia] || null;
 }
 
 function obterStatusDia(ano, mes, dia, diaSemana) {
   const chaveData = formatarChaveData(ano, mes, dia);
   if (excecoesDias[chaveData]) return excecoesDias[chaveData];
-
   const chaveRegra = `${ano}-${diaSemana}`;
   if (regrasAnuais[chaveRegra]) return regrasAnuais[chaveRegra];
-
   if (obterNomeFeriado(ano, mes, dia)) return "feriado";
   if (diaSemana === 0 || diaSemana === 6) return "fim-semana";
   return "util";
 }
+
+function proximoCiclo(statusAtual) {
+  if (statusAtual === "util" || statusAtual === "fim-semana") return "folga";
+  if (statusAtual === "folga") return "feriado";
+  return "util";
+}
+
 function alterarDiaUnico(ano, mes, dia, diaSemana) {
   const chaveData = formatarChaveData(ano, mes, dia);
-  const statusAtual = obterStatusDia(ano, mes, dia, diaSemana);
-  excecoesDias[chaveData] = proximoCiclo(statusAtual);
+  excecoesDias[chaveData] = proximoCiclo(obterStatusDia(ano, mes, dia, diaSemana));
   salvarDados();
   renderizarCalendario();
 }
 
 function alterarAnoInteiro(ano, mes, dia, diaSemana) {
   const chaveRegra = `${ano}-${diaSemana}`;
-  const statusAtual = obterStatusDia(ano, mes, dia, diaSemana);
-  regrasAnuais[chaveRegra] = proximoCiclo(statusAtual);
-
-  // Limpa exceções daquele dia da semana no ano para aplicar a regra geral
+  regrasAnuais[chaveRegra] = proximoCiclo(obterStatusDia(ano, mes, dia, diaSemana));
   Object.keys(excecoesDias).forEach(k => {
     const [a, m, d] = k.split("-").map(Number);
-    if (a === ano && new Date(a, m - 1, d).getDay() === diaSemana) {
-      delete excecoesDias[k];
-    }
+    if (a === ano && new Date(a, m - 1, d).getDay() === diaSemana) delete excecoesDias[k];
   });
-
   if ("vibrate" in navigator) navigator.vibrate(60);
   salvarDados();
   renderizarCalendario();
@@ -133,8 +119,9 @@ function alterarAnoInteiro(ano, mes, dia, diaSemana) {
 function renderizarCalendario() {
   const grid = document.getElementById("calendario");
   const listaFeriadosEl = document.getElementById("lista-feriados-mes");
+  if (!grid) return;
   grid.innerHTML = "";
-  listaFeriadosEl.innerHTML = "";
+  if (listaFeriadosEl) listaFeriadosEl.innerHTML = "";
 
   document.getElementById("mes-ano").textContent = new Date(anoExibido, mesExibido).toLocaleDateString("pt-BR", { month: "long", year: "numeric" });
 
@@ -152,52 +139,50 @@ function renderizarCalendario() {
     const diaSemana = new Date(anoExibido, mesExibido, dia).getDay();
     const status = obterStatusDia(anoExibido, mesExibido, dia, diaSemana);
     const nomeFeriado = obterNomeFeriado(anoExibido, mesExibido, dia);
+    const chaveData = formatarChaveData(anoExibido, mesExibido, dia);
 
     if (status === "util") contUteis++;
     if (status === "folga") contFolgas++;
     if (status === "feriado") contFeriados++;
 
-    // Se existir um feriado oficial neste dia, adiciona na lista abaixo do calendário
-    if (nomeFeriado) {
+    if (nomeFeriado && listaFeriadosEl) {
       const tag = document.createElement("div");
       tag.className = "feriado-tag";
-      const diaFormatado = String(dia).padStart(2, '0');
-      const mesFormatado = String(mesExibido + 1).padStart(2, '0');
-      tag.innerHTML = `<span>🚩</span><div><strong>${diaFormatado}/${mesFormatado}</strong> — ${nomeFeriado}</div>`;
+      tag.innerHTML = `<span>🚩</span><div><strong>${String(dia).padStart(2, '0')}/${String(mesExibido + 1).padStart(2, '0')}</strong> — ${nomeFeriado}</div>`;
       listaFeriadosEl.appendChild(tag);
     }
 
     const celula = document.createElement("div");
     celula.className = `dia ${status}`;
+    if (excecoesDias[chaveData]) celula.classList.add("excecao");
     celula.textContent = dia;
+
     if (dia === dataAtual.getDate() && mesExibido === dataAtual.getMonth() && anoExibido === dataAtual.getFullYear()) {
       celula.classList.add("hoje");
     }
-    const chaveData = formatarChaveData(anoExibido, mesExibido, dia);
-if (excecoesDias[chaveData]) celula.classList.add("excecao");
 
-let timerToque = null;
-let segurou = false;
+    let timerToque = null;
+    let segurou = false;
+    celula.onpointerdown = () => {
+      segurou = false;
+      timerToque = setTimeout(() => {
+        segurou = true;
+        alterarAnoInteiro(anoExibido, mesExibido, dia, diaSemana);
+      }, 500);
+    };
+    celula.onpointerup = () => {
+      clearTimeout(timerToque);
+      if (!segurou) alterarDiaUnico(anoExibido, mesExibido, dia, diaSemana);
+    };
+    celula.onpointerleave = () => clearTimeout(timerToque);
 
-celula.onpointerdown = () => {
-  segurou = false;
-  timerToque = setTimeout(() => {
-    segurou = true;
-    alterarAnoInteiro(anoExibido, mesExibido, dia, diaSemana);
-  }, 500);
-};
-celula.onpointerup = () => {
-  clearTimeout(timerToque);
-  if (!segurou) alterarDiaUnico(anoExibido, mesExibido, dia, diaSemana);
-};
-celula.onpointerleave = () => clearTimeout(timerToque);
+    grid.appendChild(celula);
   }
 
   document.getElementById("cont-uteis").textContent = contUteis;
   document.getElementById("cont-folgas").textContent = contFolgas;
   document.getElementById("cont-feriados").textContent = contFeriados;
 }
-
 function mudarMes(direcao) {
   mesExibido += direcao;
   if (mesExibido < 0) { mesExibido = 11; anoExibido--; }
@@ -212,7 +197,7 @@ function irParaHoje() {
 }
 
 function resetarAlteracoes() {
-  if (confirm("Deseja apagar todas as marcações (dias avulsos e ano) e voltar ao padrão?")) {
+  if (confirm("Deseja apagar todas as marcações e voltar ao padrão?")) {
     regrasAnuais = {};
     excecoesDias = {};
     salvarDados();
@@ -224,14 +209,12 @@ function exportarBackup() {
   const dados = { regrasAnuais, excecoesDias, horariosPorDia, configAlarme };
   const codigo = btoa(encodeURIComponent(JSON.stringify(dados)));
   navigator.clipboard.writeText(codigo).then(() => {
-    alert("Backup copiado! Cole esse código no seu WhatsApp ou Bloco de Notas para guardar.");
-  }).catch(() => {
-    prompt("Copie o código abaixo para guardar seu backup:", codigo);
-  });
+    alert("Backup copiado! Cole esse código no WhatsApp ou Bloco de Notas para guardar.");
+  }).catch(() => prompt("Copie o código abaixo:", codigo));
 }
 
 function importarBackup() {
-  const codigo = prompt("Cole aqui o código de backup que você guardou:");
+  const codigo = prompt("Cole aqui o código de backup:");
   if (!codigo) return;
   try {
     const dados = JSON.parse(decodeURIComponent(atob(codigo.trim())));
@@ -247,7 +230,7 @@ function importarBackup() {
     carregarConfigGeralAlarme();
     alert("Backup restaurado com sucesso!");
   } catch (e) {
-    alert("Código inválido. Verifique se copiou o texto completo.");
+    alert("Código inválido.");
   }
 }
 
@@ -275,11 +258,11 @@ function salvarHorariosPonto() {
 
 function copiarParaTodosOsDias() {
   const nomeDia = nomesDiasSemana[diaPontoSelecionado];
-  if (confirm(`Deseja copiar os horários de ${nomeDia} para TODOS os outros dias da semana?`)) {
+  if (confirm(`Copiar os horários de ${nomeDia} para TODOS os dias da semana?`)) {
     const atual = horariosPorDia[diaPontoSelecionado];
     for (let i = 0; i <= 6; i++) horariosPorDia[i] = { ...atual };
     localStorage.setItem("meus_horarios_semana_v1", JSON.stringify(horariosPorDia));
-    alert("Horários copiados com sucesso!");
+    alert("Horários copiados!");
   }
 }
 
@@ -296,14 +279,12 @@ function salvarConfigGeralAlarme() {
   localStorage.setItem("minha_config_alarme_v1", JSON.stringify(configAlarme));
 }
 
-let intervaloSom = null;
-let audioCtx = null;
+let intervaloSom = null, audioCtx = null;
 
 function emitirBipeEVibracao() {
   if ("vibrate" in navigator) navigator.vibrate([400, 150, 400]);
   if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-  const osc = audioCtx.createOscillator();
-  const gain = audioCtx.createGain();
+  const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
   osc.type = "sine";
   osc.frequency.setValueAtTime(880, audioCtx.currentTime);
   osc.frequency.setValueAtTime(1100, audioCtx.currentTime + 0.15);
