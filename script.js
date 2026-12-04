@@ -351,3 +351,145 @@ selecionarDiaPonto(diaPontoSelecionado);
 carregarConfigGeralAlarme();
 setInterval(atualizarRelogioEVerificarAlarme, 1000);
 atualizarRelogioEVerificarAlarme();
+// --- REGISTRO DE PONTO REAL E CÁLCULO DE BANCO DE HORAS ---
+let registrosPonto = JSON.parse(localStorage.getItem("meus_registros_ponto_v1")) || {};
+
+function horaParaMinutos(hhmm) {
+  if (!hhmm || !hhmm.includes(":")) return null;
+  const [h, m] = hhmm.split(":").map(Number);
+  return h * 60 + m;
+}
+
+function minutosParaTexto(min, mostrarSinal = true) {
+  const sinal = min > 0 ? "+" : (min < 0 ? "-" : "");
+  const abs = Math.abs(min);
+  const h = String(Math.floor(abs / 60)).padStart(2, '0');
+  const m = String(abs % 60).padStart(2, '0');
+  return `${mostrarSinal ? sinal : ""}${h}h ${m}m`;
+}
+
+function calcularMinutosTrabalhados(reg) {
+  const ent = horaParaMinutos(reg.entrada);
+  const saiInt = horaParaMinutos(reg.saidaIntervalo);
+  const volInt = horaParaMinutos(reg.voltaIntervalo);
+  const sai = horaParaMinutos(reg.saida);
+
+  if (ent !== null && saiInt !== null && volInt !== null && sai !== null) {
+    return (saiInt - ent) + (sai - volInt);
+  }
+  if (ent !== null && sai !== null) {
+    return sai - ent;
+  }
+  return null;
+}
+
+function registrarBatidaHoje() {
+  const agora = new Date();
+  const chaveHoje = formatarChaveData(agora.getFullYear(), agora.getMonth(), agora.getDate());
+  const horaAtual = `${String(agora.getHours()).padStart(2, '0')}:${String(agora.getMinutes()).padStart(2, '0')}`;
+
+  if (!registrosPonto[chaveHoje]) registrosPonto[chaveHoje] = {};
+  const reg = registrosPonto[chaveHoje];
+
+  if (!reg.entrada) reg.entrada = horaAtual;
+  else if (!reg.saidaIntervalo) reg.saidaIntervalo = horaAtual;
+  else if (!reg.voltaIntervalo) reg.voltaIntervalo = horaAtual;
+  else if (!reg.saida) reg.saida = horaAtual;
+
+  if ("vibrate" in navigator) navigator.vibrate(50);
+  localStorage.setItem("meus_registros_ponto_v1", JSON.stringify(registrosPonto));
+  atualizarTelaRegistroPonto();
+}
+
+function desfazerUltimaBatida() {
+  const agora = new Date();
+  const chaveHoje = formatarChaveData(agora.getFullYear(), agora.getMonth(), agora.getDate());
+  const reg = registrosPonto[chaveHoje];
+  if (!reg) return;
+
+  if (reg.saida) delete reg.saida;
+  else if (reg.voltaIntervalo) delete reg.voltaIntervalo;
+  else if (reg.saidaIntervalo) delete reg.saidaIntervalo;
+  else if (reg.entrada) delete registrosPonto[chaveHoje];
+
+  localStorage.setItem("meus_registros_ponto_v1", JSON.stringify(registrosPonto));
+  atualizarTelaRegistroPonto();
+}
+
+function atualizarTelaRegistroPonto() {
+  const agora = new Date();
+  const chaveHoje = formatarChaveData(agora.getFullYear(), agora.getMonth(), agora.getDate());
+  const regHoje = registrosPonto[chaveHoje] || {};
+
+  document.getElementById("reg-entrada").textContent = regHoje.entrada || "--:--";
+  document.getElementById("reg-saida-int").textContent = regHoje.saidaIntervalo || "--:--";
+  document.getElementById("reg-volta-int").textContent = regHoje.voltaIntervalo || "--:--";
+  document.getElementById("reg-saida").textContent = regHoje.saida || "--:--";
+
+  const btnBater = document.getElementById("btn-bater-ponto");
+  btnBater.disabled = false;
+  if (!regHoje.entrada) btnBater.textContent = "🟢 Registrar Entrada";
+  else if (!regHoje.saidaIntervalo) btnBater.textContent = "🍽️ Registrar Saída Intervalo";
+  else if (!regHoje.voltaIntervalo) btnBater.textContent = "🔄 Registrar Volta Intervalo";
+  else if (!regHoje.saida) btnBater.textContent = "🏁 Registrar Saída";
+  else {
+    btnBater.textContent = "✅ Jornada de Hoje Concluída";
+    btnBater.disabled = true;
+  }
+
+  // Calcula saldo de hoje e banco total
+  let bancoTotalMinutos = 0;
+  const listaEl = document.getElementById("lista-historico");
+  listaEl.innerHTML = "";
+
+  const datasOrdenadas = Object.keys(registrosPonto).sort().reverse();
+
+  datasOrdenadas.forEach(dataStr => {
+    const r = registrosPonto[dataStr];
+    const [ano, mes, dia] = dataStr.split("-").map(Number);
+    const diaSemana = new Date(ano, mes - 1, dia).getDay();
+
+    const trabMin = calcularMinutosTrabalhados(r);
+    const metaMin = calcularMinutosTrabalhados(horariosPorDia[diaSemana]) || 480;
+    const saldoDia = trabMin !== null ? (trabMin - metaMin) : null;
+
+    if (saldoDia !== null) bancoTotalMinutos += saldoDia;
+
+    if (dataStr === chaveHoje) {
+      const badgeHoje = document.getElementById("saldo-hoje-badge");
+      if (saldoDia === null) {
+        badgeHoje.textContent = "Em andamento";
+        badgeHoje.className = "saldo-badge neutro";
+      } else {
+        badgeHoje.textContent = `Saldo: ${minutosParaTexto(saldoDia)}`;
+        badgeHoje.className = `saldo-badge ${saldoDia >= 0 ? "positivo" : "negativo"}`;
+      }
+    }
+
+    const item = document.createElement("div");
+    item.className = "hist-item";
+    const dataBR = `${String(dia).padStart(2, '0')}/${String(mes).padStart(2, '0')}/${ano}`;
+    const resumoBatidas = `${r.entrada || "--:--"} • ${r.saidaIntervalo || "--:--"} / ${r.voltaIntervalo || "--:--"} • ${r.saida || "--:--"}`;
+    const textoSaldo = saldoDia !== null ? minutosParaTexto(saldoDia) : "Incompleto";
+    const classeCor = saldoDia === null ? "neutro" : (saldoDia >= 0 ? "positivo" : "negativo");
+
+    item.innerHTML = `
+      <div class="hist-item-info">
+        <strong>${dataBR}</strong>
+        <small>${resumoBatidas}</small>
+      </div>
+      <span class="saldo-badge ${classeCor}">${textoSaldo}</span>
+    `;
+    listaEl.appendChild(item);
+  });
+
+  if (datasOrdenadas.length === 0) {
+    listaEl.innerHTML = `<small style="color:#94a3b8; text-align:center;">Nenhum ponto registrado ainda.</small>`;
+  }
+
+  const badgeTotal = document.getElementById("banco-total-badge");
+  badgeTotal.textContent = `Total: ${minutosParaTexto(bancoTotalMinutos)}`;
+  badgeTotal.className = `saldo-badge ${bancoTotalMinutos > 0 ? "positivo" : (bancoTotalMinutos < 0 ? "negativo" : "neutro")}`;
+}
+
+atualizarTelaRegistroPonto();
