@@ -779,3 +779,48 @@ button.nav-btn:active {
 .btn-compartilhar:active {
   transform: scale(0.96);
 }
+/* --- GERADOR AUTOMÁTICO DE ESCALAS --- */
+.gerador-escala-box {
+  background: rgba(15, 23, 42, 0.55);
+  border: 1px solid var(--card-border);
+  border-radius: 16px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.gerador-controles {
+  display: grid;
+  grid-template-columns: 1.3fr 1fr;
+  gap: 8px;
+}
+
+.select-escala, .input-data-escala {
+  background: #0f172a;
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  color: #f8fafc;
+  padding: 9px 10px;
+  border-radius: 10px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  outline: none;
+  width: 100%;
+  color-scheme: dark;
+}
+
+.btn-gerar-escala {
+  background: rgba(16, 185, 129, 0.15);
+  border: 1px solid rgba(16, 185, 129, 0.4);
+  color: #34d399;
+  padding: 10px;
+  border-radius: 12px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.btn-gerar-escala:hover {
+  background: rgba(16, 185, 129, 0.25);
+}
