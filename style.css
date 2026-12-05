@@ -824,3 +824,93 @@ button.nav-btn:active {
 .btn-gerar-escala:hover {
   background: rgba(16, 185, 129, 0.25);
 }
+/* --- BARRA SUPERIOR E TEMA CLARO (LIGHT MODE) --- */
+.top-bar-wrapper {
+  display: grid;
+  grid-template-columns: 1fr 46px;
+  gap: 8px;
+  align-items: stretch;
+}
+
+.btn-tema {
+  background: rgba(15, 23, 42, 0.7);
+  border: 1px solid var(--card-border);
+  border-radius: 16px;
+  font-size: 1.15rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.15s ease;
+}
+
+.btn-tema:active {
+  transform: scale(0.92);
+}
+
+/* Sobrescreve as cores quando o Modo Claro está ativo */
+body.tema-claro {
+  --bg-gradient: radial-gradient(circle at top, #e2e8f0 0%, #cbd5e1 100%);
+  --card-bg: rgba(255, 255, 255, 0.92);
+  --card-border: rgba(15, 23, 42, 0.1);
+  --text-main: #0f172a;
+  --text-muted: #475569;
+  --util-bg: #ffffff;
+  --util-border: #cbd5e1;
+  --fimsemana-bg: #e2e8f0;
+}
+
+body.tema-claro .legenda,
+body.tema-claro .calendario-card,
+body.tema-claro .resumo-card,
+body.tema-claro .tabs-nav,
+body.tema-claro .btn-tema,
+body.tema-claro .relogio-box,
+body.tema-claro .registro-box,
+body.tema-claro .historico-box,
+body.tema-claro .seletor-dia-ponto,
+body.tema-claro .config-alarme,
+body.tema-claro .gerador-escala-box {
+  background: #f8fafc;
+}
+
+body.tema-claro .relogio-digital,
+body.tema-claro .num-util,
+body.tema-claro .batida-card strong {
+  color: #0f172a;
+}
+
+body.tema-claro .dia.util {
+  background: #ffffff !important;
+  color: #0f172a !important;
+  border-color: #cbd5e1 !important;
+}
+
+body.tema-claro .dia.fim-semana {
+  background: #e2e8f0 !important;
+  color: #334155 !important;
+}
+
+body.tema-claro .input-hora,
+body.tema-claro .select-escala,
+body.tema-claro .input-data-escala {
+  background: #ffffff;
+  color: #0284c7;
+  color-scheme: light;
+}
+
+body.tema-claro .ponto-item,
+body.tema-claro .batida-card,
+body.tema-claro .hist-item,
+body.tema-claro .btn-dia-ponto {
+  background: #ffffff;
+}
+
+body.tema-claro .feriado-tag {
+  background: #ffe4e6;
+  color: #be123c;
+}
+
+body.tema-claro .feriado-tag strong {
+  color: #881337;
+}

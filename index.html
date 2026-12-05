@@ -14,11 +14,15 @@
 <body>
 
 <div class="app-container">
-  <!-- Barra de Navegação entre Abas -->
-  <nav class="tabs-nav">
-    <button class="tab-btn active" id="tab-calendario" onclick="mudarAba('calendario')">📅 Calendário</button>
-    <button class="tab-btn" id="tab-ponto" onclick="mudarAba('ponto')">⏰ Ponto & Alarme</button>
-  </nav>
+  
+  <!-- Barra de Navegação entre Abas + Botão de Tema -->
+  <div class="top-bar-wrapper">
+    <nav class="tabs-nav">
+      <button class="tab-btn active" id="tab-calendario" onclick="mudarAba('calendario')">📅 Calendário</button>
+      <button class="tab-btn" id="tab-ponto" onclick="mudarAba('ponto')">⏰ Ponto & Alarme</button>
+    </nav>
+    <button id="btn-tema" class="btn-tema" onclick="alternarTema()" title="Alternar Tema Claro/Escuro">☀️</button>
+  </div>
 
   <!-- TELA 1: CALENDÁRIO -->
   <div id="tela-calendario" class="tela-conteudo">

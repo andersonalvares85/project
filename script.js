@@ -685,3 +685,21 @@ function gerarEscalaAutomatica() {
 }
 
 inicializarDataGerador();
+// --- ALTERNADOR DE TEMA CLARO / ESCURO ---
+function aplicarTemaSalvo() {
+  const tema = localStorage.getItem("meu_tema_app_v1") || "escuro";
+  const ehClaro = (tema === "claro");
+  document.body.classList.toggle("tema-claro", ehClaro);
+  const btn = document.getElementById("btn-tema");
+  if (btn) btn.textContent = ehClaro ? "🌙" : "☀️";
+}
+
+function alternarTema() {
+  const ehClaroAtual = document.body.classList.contains("tema-claro");
+  const novoTema = ehClaroAtual ? "escuro" : "claro";
+  localStorage.setItem("meu_tema_app_v1", novoTema);
+  if ("vibrate" in navigator) navigator.vibrate(30);
+  aplicarTemaSalvo();
+}
+
+aplicarTemaSalvo();
