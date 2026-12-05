@@ -14,23 +14,11 @@
 <body>
 
 <div class="app-container">
-<<<<<<< HEAD
-  
-  <!-- Barra de Navegação entre Abas + Botão de Tema -->
-  <div class="top-bar-wrapper">
-    <nav class="tabs-nav">
-      <button class="tab-btn active" id="tab-calendario" onclick="mudarAba('calendario')">📅 Calendário</button>
-      <button class="tab-btn" id="tab-ponto" onclick="mudarAba('ponto')">⏰ Ponto & Alarme</button>
-    </nav>
-    
-  </div>
-=======
   <!-- Barra de Navegação entre Abas -->
   <nav class="tabs-nav">
     <button class="tab-btn active" id="tab-calendario" onclick="mudarAba('calendario')">📅 Calendário</button>
     <button class="tab-btn" id="tab-ponto" onclick="mudarAba('ponto')">⏰ Ponto & Alarme</button>
   </nav>
->>>>>>> parent of 3813660 (v2.1)
 
   <!-- TELA 1: CALENDÁRIO -->
   <div id="tela-calendario" class="tela-conteudo">
@@ -78,11 +66,6 @@
       </div>
     </div>
 <div class="backup-grid">
-<<<<<<< HEAD
-<<<<<<< HEAD
-=======
-=======
->>>>>>> parent of 203ed16 (v1111)
    <!-- Gerador Automático de Escalas -->
     <div class="gerador-escala-box">
       <span class="seletor-titulo">⚙️ Gerador Rápido de Escala</span>
@@ -96,204 +79,6 @@
       </div>
       <button class="btn-gerar-escala" onclick="gerarEscalaAutomatica()">✨ Preencher Escala até Dezembro</button>
     </div>
-<<<<<<< HEAD
->>>>>>> parent of e163d9e (Update index.html)
-=======
->>>>>>> parent of 203ed16 (v1111)
   <button class="btn-compartilhar" onclick="compartilharEscalaImagem()">📸 Compartilhar Escala do Mês</button>
   <button class="btn-backup" onclick="exportarBackup()">📤 Copiar Backup</button>
   <button class="btn-backup" onclick="importarBackup()">📥 Restaurar Backup</button>
-</div>
-    <button class="btn-reset" onclick="resetarAlteracoes()">Restaurar padrão do ano</button>
-  </div>
-
-  <!-- TELA 2: HORÁRIO DE PONTO & ALARME POR DIA DA SEMANA -->
-  <div id="tela-ponto" class="tela-conteudo oculto">
-    <div class="relogio-box">
-      <!-- Registro de Ponto Real -->
-    <div class="registro-box">
-      <div class="registro-topo">
-        <span class="seletor-titulo">Registro de Hoje</span>
-        <span id="saldo-hoje-badge" class="saldo-badge neutro">Saldo: 00h 00m</span>
-      </div>
-      
-      <div class="batidas-hoje-grid">
-        <div class="batida-card"><span>Entrada</span><strong id="reg-entrada">--:--</strong></div>
-        <div class="batida-card"><span>Intervalo</span><strong id="reg-saida-int">--:--</strong></div>
-        <div class="batida-card"><span>Volta</span><strong id="reg-volta-int">--:--</strong></div>
-        <div class="batida-card"><span>Saída</span><strong id="reg-saida">--:--</strong></div>
-      </div>
-
-      <div class="registro-acoes">
-        <button id="btn-bater-ponto" class="btn-bater" onclick="registrarBatidaHoje()">⏱️ Registrar Entrada</button>
-        <button class="btn-desfazer" onclick="desfazerUltimaBatida()" title="Desfazer última batida">↩️</button>
-      </div>
-    </div>
-      <span class="subtitulo" id="dia-hoje-label">Hoje</span>
-      <div id="relogio-vivo" class="relogio-digital">00:00:00</div>
-      <div id="proximo-ponto-info" class="proximo-info">Monitorando horários</div>
-    </div>
-
-    <!-- Seletor do dia da semana para configurar -->
-    <div class="seletor-dia-ponto">
-      <span class="seletor-titulo">Configurar horários de:</span>
-      <div class="dias-ponto-grid" id="dias-ponto-grid">
-        <button class="btn-dia-ponto" data-dia="0" onclick="selecionarDiaPonto(0)">Dom</button>
-        <button class="btn-dia-ponto" data-dia="1" onclick="selecionarDiaPonto(1)">Seg</button>
-        <button class="btn-dia-ponto" data-dia="2" onclick="selecionarDiaPonto(2)">Ter</button>
-        <button class="btn-dia-ponto" data-dia="3" onclick="selecionarDiaPonto(3)">Qua</button>
-        <button class="btn-dia-ponto" data-dia="4" onclick="selecionarDiaPonto(4)">Qui</button>
-        <button class="btn-dia-ponto" data-dia="5" onclick="selecionarDiaPonto(5)">Sex</button>
-        <button class="btn-dia-ponto" data-dia="6" onclick="selecionarDiaPonto(6)">Sáb</button>
-      </div>
-    </div>
-
-    <div class="ponto-lista">
-      <div class="ponto-item">
-        <div class="ponto-label">
-          <span class="ponto-icone">🟢</span>
-          <div>
-            <strong>Início do Expediente</strong>
-            <small>Entrada no trabalho</small>
-          </div>
-        </div>
-        <input type="time" id="hora-entrada" class="input-hora" onchange="salvarHorariosPonto()">
-      </div>
-
-      <div class="ponto-item">
-        <div class="ponto-label">
-          <span class="ponto-icone">🍽️</span>
-          <div>
-            <strong>Saída para Intervalo</strong>
-            <small>Início do descanso/almoço</small>
-          </div>
-        </div>
-        <input type="time" id="hora-saida-intervalo" class="input-hora" onchange="salvarHorariosPonto()">
-      </div>
-
-      <div class="ponto-item">
-        <div class="ponto-label">
-          <span class="ponto-icone">🔄</span>
-          <div>
-            <strong>Volta do Intervalo</strong>
-            <small>Retorno ao posto</small>
-          </div>
-        </div>
-        <input type="time" id="hora-volta-intervalo" class="input-hora" onchange="salvarHorariosPonto()">
-      </div>
-
-      <div class="ponto-item">
-        <div class="ponto-label">
-          <span class="ponto-icone">🏁</span>
-          <div>
-            <strong>Saída do Expediente</strong>
-            <small>Fim da jornada</small>
-          </div>
-        </div>
-        <input type="time" id="hora-saida" class="input-hora" onchange="salvarHorariosPonto()">
-      </div>
-    </div>
-
-    <button class="btn-copiar-horarios" onclick="copiarParaTodosOsDias()">📋 Copiar este horário para todos os dias</button>
-
-    <div class="config-alarme">
-      <label class="switch-row">
-        <span>Ativar alarme sonoro</span>
-        <input type="checkbox" id="alarme-ativo" checked onchange="salvarConfigGeralAlarme()">
-      </label>
-      <label class="switch-row">
-        <span>Silenciar em dias de Folga/Feriado</span>
-        <input type="checkbox" id="silenciar-folga" checked onchange="salvarConfigGeralAlarme()">
-      </label>
-    </div>
-
-    <button class="btn-testar-som" onclick="tocarAlarme('Teste de Alarme!')">🔔 Testar som do alarme</button>
-    <!-- Histórico e Banco de Horas Acumulado -->
-    <div class="historico-box">
-      <div class="historico-header">
-        <strong>📊 Histórico & Banco de Horas</strong>
-        <span id="banco-total-badge" class="saldo-badge neutro">Total: 00h 00m</span>
-      </div>
-      <div id="lista-historico" class="lista-historico"></div>
-    </div>
-  </div>
-</div>
-
-<!-- Aviso visual quando o alarme disparar -->
-<div id="modal-alarme" class="modal-alarme oculto">
-  <div class="modal-card">
-    <div class="modal-icone">⏰</div>
-    <h2 id="modal-titulo">Hora do Ponto!</h2>
-    <p id="modal-desc">Está na hora de registrar seu horário.</p>
-    <button class="btn-parar-alarme" onclick="pararAlarme()">Parar Alarme</button>
-  </div>
-</div>
-<!-- Modal Personalizado (Substitui alert e confirm padrão) -->
-<div id="modal-aviso" class="modal-alarme oculto">
-  <div class="modal-card modal-aviso-card">
-    <div id="aviso-icone" class="aviso-icone">✨</div>
-    <h3 id="aviso-titulo">Aviso</h3>
-    <p id="aviso-mensagem">Mensagem aqui</p>
-    <div id="aviso-botoes" class="aviso-botoes">
-      <button id="btn-aviso-cancelar" class="btn-aviso-sec">Cancelar</button>
-      <button id="btn-aviso-ok" class="btn-aviso-pri">Confirmar</button>
-    </div>
-  </div>
-</div>
-<!-- Modal Personalizado (Avisos, Confirmações e Campo de Backup) -->
-<div id="modal-aviso" class="modal-alarme oculto">
-  <div class="modal-card modal-aviso-card">
-    <div id="aviso-icone" class="aviso-icone">✨</div>
-    <h3 id="aviso-titulo">Aviso</h3>
-    <p id="aviso-mensagem">Mensagem aqui</p>
-    <textarea id="aviso-input" class="aviso-textarea oculto" rows="3" placeholder="Cole seu código de backup aqui..."></textarea>
-    <div id="aviso-botoes" class="aviso-botoes">
-      <button id="btn-aviso-cancelar" class="btn-aviso-sec">Cancelar</button>
-      <button id="btn-aviso-ok" class="btn-aviso-pri">Confirmar</button>
-    </div>
-  </div>
-</div>
-
-<!-- Painel Edge Lateral (4 Atalhos) -->
-<div id="edge-backdrop" class="edge-backdrop oculto" onclick="fecharPainelEdge()"></div>
-
-<div id="edge-container" class="edge-container">
-  <button id="edge-handle" class="edge-handle" onclick="alternarPainelEdge()" aria-label="Abrir Painel Rápido"></button>
-
-  <div class="edge-drawer">
-    <div class="edge-header">
-      <span>⚡ Atalhos</span>
-      <button class="edge-close" onclick="fecharPainelEdge()">✕</button>
-    </div>
-
-    <div class="edge-grid">
-      <button class="edge-item" onclick="acaoEdge('tema')">
-        <span class="edge-ico" style="background: rgba(148, 163, 184, 0.2); color: #cbd5e1;">🌓</span>
-        <small>Alterar Tema</small>
-      </button>
-
-      <button class="edge-item" onclick="acaoEdge('compartilhar')">
-        <span class="edge-ico" style="background: rgba(168, 85, 247, 0.2); color: #c084fc;">📸</span>
-        <small>Compartilhar Escala</small>
-      </button>
-
-      <button class="edge-item" onclick="acaoEdge('copiar_backup')">
-        <span class="edge-ico" style="background: rgba(56, 189, 248, 0.2); color: #38bdf8;">📤</span>
-        <small>Copiar Backup</small>
-      </button>
-
-      <button class="edge-item" onclick="acaoEdge('restaurar_backup')">
-        <span class="edge-ico" style="background: rgba(16, 185, 129, 0.2); color: #34d399;">📥</span>
-        <small>Restaurar Backup</small>
-      </button>
-    </div>
-  </div>
-</div>
-<script src="script.js"></script>
-<script>
-  if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('./sw.js');
-  }
-</script>
-</body>
-</html>
