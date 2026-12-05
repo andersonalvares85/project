@@ -619,7 +619,6 @@ async function compartilharEscalaImagem() {
     link.download = `escala-${mesExibido + 1}-${anoExibido}.png`;
     link.click();
   }, "image/png");
-<<<<<<< HEAD
 }
 // --- GERADOR AUTOMÁTICO DE ESCALAS (12x36, 6x1, 5x2) ---
 function inicializarDataGerador() {
@@ -951,6 +950,3 @@ function acaoEdge(tipo) {
     if (inicioX - atualX > 25) abrirPainelEdge();
   }, { passive: true });
 })();
-=======
-}
->>>>>>> parent of 1df3b46 (v.2)
