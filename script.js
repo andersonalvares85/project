@@ -841,3 +841,67 @@ async function gerarEscalaAutomatica() {
   renderizarCalendario();
   mostrarAviso("Escala Gerada!", `Sua escala ${tipo} foi preenchida até dezembro de ${anoRef}.`, "✨");
 }
+// --- CAMPO DE TEXTO PERSONALIZADO E RESTAURAÇÃO DE BACKUP ---
+function pedirTexto(titulo, mensagem, icone = "📥", placeholder = "Cole aqui...") {
+  return new Promise((resolve) => {
+    const modal = document.getElementById("modal-aviso");
+    const input = document.getElementById("aviso-input");
+    const btnCancel = document.getElementById("btn-aviso-cancelar");
+    const btnOk = document.getElementById("btn-aviso-ok");
+
+    document.getElementById("aviso-icone").textContent = icone;
+    document.getElementById("aviso-titulo").textContent = titulo;
+    document.getElementById("aviso-mensagem").textContent = mensagem;
+
+    input.value = "";
+    input.placeholder = placeholder;
+    input.classList.remove("oculto");
+
+    btnCancel.classList.remove("oculto");
+    btnOk.textContent = "Confirmar";
+    modal.classList.remove("oculto");
+    setTimeout(() => input.focus(), 100);
+
+    const fechar = (valor) => {
+      input.classList.add("oculto");
+      modal.classList.add("oculto");
+      resolve(valor);
+    };
+
+    btnCancel.onclick = () => fechar(null);
+    btnOk.onclick = () => fechar(input.value);
+  });
+}
+
+async function importarBackup() {
+  const codigo = await pedirTexto(
+    "Restaurar Backup",
+    "Cole abaixo o código de segurança que você salvou anteriormente:",
+    "📥",
+    "Cole o código de backup aqui..."
+  );
+
+  if (!codigo || !codigo.trim()) return;
+
+  try {
+    const dados = JSON.parse(decodeURIComponent(atob(codigo.trim())));
+    if (dados.regrasAnuais) regrasAnuais = dados.regrasAnuais;
+    if (dados.excecoesDias) excecoesDias = dados.excecoesDias;
+    if (dados.horariosPorDia) horariosPorDia = dados.horariosPorDia;
+    if (dados.configAlarme) configAlarme = dados.configAlarme;
+
+    salvarDados();
+    localStorage.setItem("meus_horarios_semana_v1", JSON.stringify(horariosPorDia));
+    localStorage.setItem("minha_config_alarme_v1", JSON.stringify(configAlarme));
+
+    renderizarCalendario();
+    selecionarDiaPonto(diaPontoSelecionado);
+    carregarConfigGeralAlarme();
+    if (typeof atualizarTelaRegistroPonto === "function") atualizarTelaRegistroPonto();
+
+    if ("vibrate" in navigator) navigator.vibrate([40, 40, 40]);
+    mostrarAviso("Backup Restaurado!", "Todas as suas folgas e horários de ponto foram recuperados com sucesso.", "✅");
+  } catch (e) {
+    mostrarAviso("Código Inválido", "Não foi possível ler esse backup. Confira se você copiou o código inteiro sem espaços extras.", "⚠️");
+  }
+}

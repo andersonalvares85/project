@@ -992,3 +992,28 @@ body.tema-claro .btn-aviso-sec {
   background: #e2e8f0;
   color: #334155;
 }
+/* --- CAIXA DE TEXTO PARA RESTAURAR BACKUP NO MODAL --- */
+.aviso-textarea {
+  width: 100%;
+  background: rgba(15, 23, 42, 0.8);
+  border: 1px solid rgba(56, 189, 248, 0.45);
+  border-radius: 12px;
+  padding: 10px 12px;
+  color: #38bdf8;
+  font-family: monospace;
+  font-size: 0.78rem;
+  resize: none;
+  outline: none;
+  margin-top: 4px;
+}
+
+.aviso-textarea:focus {
+  border-color: #38bdf8;
+  box-shadow: 0 0 12px rgba(56, 189, 248, 0.25);
+}
+
+body.tema-claro .aviso-textarea {
+  background: #f1f5f9;
+  border-color: #94a3b8;
+  color: #0284c7;
+}

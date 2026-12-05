@@ -1,4 +1,4 @@
-const CACHE_NAME = 'escala-ponto-v13';
+const CACHE_NAME = 'escala-ponto-v14';
 const ASSETS = [
   './index.html',
   './style.css',
