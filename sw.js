@@ -1,4 +1,8 @@
+<<<<<<< HEAD
 const CACHE_NAME = 'escala-ponto-v17';
+=======
+const CACHE_NAME = 'escala-ponto-v11';
+>>>>>>> parent of 3813660 (v2.1)
 const ASSETS = [
   './index.html',
   './style.css',

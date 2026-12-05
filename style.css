@@ -823,6 +823,7 @@ button.nav-btn:active {
 
 .btn-gerar-escala:hover {
   background: rgba(16, 185, 129, 0.25);
+<<<<<<< HEAD
 }
 /* --- BARRA SUPERIOR E TEMA CLARO (LIGHT MODE) --- */
 .top-bar-wrapper {
@@ -1212,3 +1213,6 @@ body.tema-claro .edge-handle {
 .edge-container.aberto .edge-handle {
   display: none !important;
 }
+=======
+}
+>>>>>>> parent of 3813660 (v2.1)

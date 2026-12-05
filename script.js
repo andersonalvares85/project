@@ -684,6 +684,7 @@ function gerarEscalaAutomatica() {
   alert(`Escala ${tipo} gerada com sucesso até Dezembro de ${anoRef}!`);
 }
 
+<<<<<<< HEAD
 inicializarDataGerador();
 // --- ALTERNADOR DE TEMA CLARO / ESCURO ---
 function aplicarTemaSalvo() {
@@ -950,3 +951,6 @@ function acaoEdge(tipo) {
     if (inicioX - atualX > 25) abrirPainelEdge();
   }, { passive: true });
 })();
+=======
+inicializarDataGerador();
+>>>>>>> parent of 3813660 (v2.1)
