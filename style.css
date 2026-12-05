@@ -914,3 +914,81 @@ body.tema-claro .feriado-tag {
 body.tema-claro .feriado-tag strong {
   color: #881337;
 }
+/* --- MODAL PERSONALIZADO DE AVISOS E CONFIRMAÇÕES --- */
+.modal-aviso-card {
+  border-color: rgba(56, 189, 248, 0.45);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+  animation: surgirModal 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes surgirModal {
+  from { opacity: 0; transform: scale(0.92) translateY(10px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+.aviso-icone {
+  font-size: 2.5rem;
+  margin-bottom: 4px;
+}
+.modal-aviso-card h3 {
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: #f8fafc;
+}
+
+.modal-aviso-card p {
+  font-size: 0.85rem;
+  color: #cbd5e1;
+  line-height: 1.45;
+}
+
+.aviso-botoes {
+  display: flex;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.aviso-botoes button {
+  flex: 1;
+  padding: 12px;
+  border-radius: 12px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+  border: none;
+  transition: transform 0.1s ease;
+}
+
+.aviso-botoes button:active {
+  transform: scale(0.95);
+}
+
+.btn-aviso-sec {
+  background: rgba(255, 255, 255, 0.08);
+  color: #cbd5e1;
+}
+
+.btn-aviso-pri {
+  background: linear-gradient(135deg, #38bdf8 0%, #0284c7 100%);
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(56, 189, 248, 0.3);
+}
+
+/* Adaptação para o Modo Claro */
+body.tema-claro .modal-aviso-card {
+  background: #ffffff;
+  border-color: #cbd5e1;
+}
+
+body.tema-claro .modal-aviso-card h3 {
+  color: #0f172a;
+}
+
+body.tema-claro .modal-aviso-card p {
+  color: #475569;
+}
+
+body.tema-claro .btn-aviso-sec {
+  background: #e2e8f0;
+  color: #334155;
+}

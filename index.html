@@ -211,6 +211,18 @@
     <button class="btn-parar-alarme" onclick="pararAlarme()">Parar Alarme</button>
   </div>
 </div>
+<!-- Modal Personalizado (Substitui alert e confirm padrão) -->
+<div id="modal-aviso" class="modal-alarme oculto">
+  <div class="modal-card modal-aviso-card">
+    <div id="aviso-icone" class="aviso-icone">✨</div>
+    <h3 id="aviso-titulo">Aviso</h3>
+    <p id="aviso-mensagem">Mensagem aqui</p>
+    <div id="aviso-botoes" class="aviso-botoes">
+      <button id="btn-aviso-cancelar" class="btn-aviso-sec">Cancelar</button>
+      <button id="btn-aviso-ok" class="btn-aviso-pri">Confirmar</button>
+    </div>
+  </div>
+</div>
 
 <script src="script.js"></script>
 <script>
