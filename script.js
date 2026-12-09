@@ -1,52 +1,11 @@
-
 let dataAtual = new Date();
 let mesExibido = dataAtual.getMonth();
 let anoExibido = dataAtual.getFullYear();
 
 const nomesDiasSemana = ["Domingo", "Segunda-feira", "Terça-feira", "Quarta-feira", "Quinta-feira", "Sexta-feira", "Sábado"];
-
-const feriadosFixosNomes = {
-  "01-01": "Confraternização Universal",
-  "04-21": "Tiradentes",
-  "05-01": "Dia do Trabalho",
-  "07-28": "Adesão do Maranhão à Independência",
-  "09-07": "Independência do Brasil",
-  "09-08": "Aniversário de São Luís",
-  "10-12": "Nossa Senhora Aparecida",
-  "11-02": "Finados",
-  "11-15": "Proclamação da República",
-  "11-20": "Dia da Consciência Negra",
-  "12-08": "Nossa Senhora da Conceição",
-  "12-25": "Natal"
-};
-
-function obterFeriadosMoveisNomes(ano) {
-  const a = ano % 19, b = Math.floor(ano / 100), c = ano % 100;
-  const d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25);
-  const g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30;
-  const i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7;
-  const m = Math.floor((a + 11 * h + 22 * l) / 451);
-  const mesPascoa = Math.floor((h + l - 7 * m + 114) / 31) - 1;
-  const diaPascoa = ((h + l - 7 * m + 114) % 31) + 1;
-  const pascoa = new Date(ano, mesPascoa, diaPascoa);
-
-  function deslocar(dias) {
-    const nova = new Date(pascoa);
-    nova.setDate(nova.getDate() + dias);
-    return `${String(nova.getMonth() + 1).padStart(2, '0')}-${String(nova.getDate()).padStart(2, '0')}`;
-  }
-
-  return {
-    [deslocar(-48)]: "Segunda-feira de Carnaval",
-    [deslocar(-47)]: "Terça-feira de Carnaval",
-    [deslocar(-2)]: "Sexta-feira Santa",
-    [deslocar(0)]: "Domingo de Páscoa",
-    [deslocar(60)]: "Corpus Christi"
-  };
-}
+const feriadosFixos = ["01-01","04-21","05-01","07-28","09-07","09-08","10-12","11-02","11-15","11-20","12-08","12-25"];
 
 let regrasAnuais = JSON.parse(localStorage.getItem("minhas_regras_anuais_v1")) || {};
-let excecoesDias = JSON.parse(localStorage.getItem("minhas_excecoes_dias_v1")) || {};
 
 function criarHorariosPadrao() {
   const padrao = {};
@@ -66,64 +25,35 @@ function mudarAba(aba) {
   document.getElementById("tab-calendario").classList.toggle("active", aba === "calendario");
   document.getElementById("tab-ponto").classList.toggle("active", aba === "ponto");
 }
+
 function salvarDados() {
   localStorage.setItem("minhas_regras_anuais_v1", JSON.stringify(regrasAnuais));
-  localStorage.setItem("minhas_excecoes_dias_v1", JSON.stringify(excecoesDias));
 }
 
 function formatarChaveData(ano, mes, dia) {
   return `${ano}-${String(mes + 1).padStart(2, '0')}-${String(dia).padStart(2, '0')}`;
 }
 
-function obterNomeFeriado(ano, mes, dia) {
-  const mesDia = formatarChaveData(ano, mes, dia).slice(5);
-  if (feriadosFixosNomes[mesDia]) return feriadosFixosNomes[mesDia];
-  const moveis = obterFeriadosMoveisNomes(ano);
-  return moveis[mesDia] || null;
-}
-
 function obterStatusDia(ano, mes, dia, diaSemana) {
-  const chaveData = formatarChaveData(ano, mes, dia);
-  if (excecoesDias[chaveData]) return excecoesDias[chaveData];
   const chaveRegra = `${ano}-${diaSemana}`;
   if (regrasAnuais[chaveRegra]) return regrasAnuais[chaveRegra];
-  if (obterNomeFeriado(ano, mes, dia)) return "feriado";
+  const chaveData = formatarChaveData(ano, mes, dia);
+  if (feriadosFixos.includes(chaveData.slice(5))) return "feriado";
   if (diaSemana === 0 || diaSemana === 6) return "fim-semana";
   return "util";
 }
 
-function proximoCiclo(statusAtual) {
-  if (statusAtual === "util" || statusAtual === "fim-semana") return "folga";
-  if (statusAtual === "folga") return "feriado";
-  return "util";
-}
-
-function alterarDiaUnico(ano, mes, dia, diaSemana) {
-  const chaveData = formatarChaveData(ano, mes, dia);
-  excecoesDias[chaveData] = proximoCiclo(obterStatusDia(ano, mes, dia, diaSemana));
-  salvarDados();
-  renderizarCalendario();
-}
-
-function alterarAnoInteiro(ano, mes, dia, diaSemana) {
+function alternarStatusDia(ano, mes, dia, diaSemana) {
   const chaveRegra = `${ano}-${diaSemana}`;
-  regrasAnuais[chaveRegra] = proximoCiclo(obterStatusDia(ano, mes, dia, diaSemana));
-  Object.keys(excecoesDias).forEach(k => {
-    const [a, m, d] = k.split("-").map(Number);
-    if (a === ano && new Date(a, m - 1, d).getDay() === diaSemana) delete excecoesDias[k];
-  });
-  if ("vibrate" in navigator) navigator.vibrate(60);
+  const statusAtual = obterStatusDia(ano, mes, dia, diaSemana);
+  regrasAnuais[chaveRegra] = (statusAtual === "util" || statusAtual === "fim-semana") ? "folga" : (statusAtual === "folga" ? "feriado" : "util");
   salvarDados();
   renderizarCalendario();
 }
 
 function renderizarCalendario() {
   const grid = document.getElementById("calendario");
-  const listaFeriadosEl = document.getElementById("lista-feriados-mes");
-  if (!grid) return;
   grid.innerHTML = "";
-  if (listaFeriadosEl) listaFeriadosEl.innerHTML = "";
-
   document.getElementById("mes-ano").textContent = new Date(anoExibido, mesExibido).toLocaleDateString("pt-BR", { month: "long", year: "numeric" });
 
   const primeiroDiaSemana = new Date(anoExibido, mesExibido, 1).getDay();
@@ -139,44 +69,17 @@ function renderizarCalendario() {
   for (let dia = 1; dia <= totalDiasMes; dia++) {
     const diaSemana = new Date(anoExibido, mesExibido, dia).getDay();
     const status = obterStatusDia(anoExibido, mesExibido, dia, diaSemana);
-    const nomeFeriado = obterNomeFeriado(anoExibido, mesExibido, dia);
-    const chaveData = formatarChaveData(anoExibido, mesExibido, dia);
-
     if (status === "util") contUteis++;
     if (status === "folga") contFolgas++;
     if (status === "feriado") contFeriados++;
 
-    if (nomeFeriado && listaFeriadosEl) {
-      const tag = document.createElement("div");
-      tag.className = "feriado-tag";
-      tag.innerHTML = `<span>🚩</span><div><strong>${String(dia).padStart(2, '0')}/${String(mesExibido + 1).padStart(2, '0')}</strong> — ${nomeFeriado}</div>`;
-      listaFeriadosEl.appendChild(tag);
-    }
-
     const celula = document.createElement("div");
     celula.className = `dia ${status}`;
-    if (excecoesDias[chaveData]) celula.classList.add("excecao");
     celula.textContent = dia;
-
     if (dia === dataAtual.getDate() && mesExibido === dataAtual.getMonth() && anoExibido === dataAtual.getFullYear()) {
       celula.classList.add("hoje");
     }
-
-    let timerToque = null;
-    let segurou = false;
-    celula.onpointerdown = () => {
-      segurou = false;
-      timerToque = setTimeout(() => {
-        segurou = true;
-        alterarAnoInteiro(anoExibido, mesExibido, dia, diaSemana);
-      }, 500);
-    };
-    celula.onpointerup = () => {
-      clearTimeout(timerToque);
-      if (!segurou) alterarDiaUnico(anoExibido, mesExibido, dia, diaSemana);
-    };
-    celula.onpointerleave = () => clearTimeout(timerToque);
-
+    celula.onclick = () => alternarStatusDia(anoExibido, mesExibido, dia, diaSemana);
     grid.appendChild(celula);
   }
 
@@ -198,40 +101,10 @@ function irParaHoje() {
 }
 
 function resetarAlteracoes() {
-  if (confirm("Deseja apagar todas as marcações e voltar ao padrão?")) {
+  if (confirm("Deseja apagar todas as suas marcações do ano e voltar ao padrão?")) {
     regrasAnuais = {};
-    excecoesDias = {};
     salvarDados();
     renderizarCalendario();
-  }
-}
-
-function exportarBackup() {
-  const dados = { regrasAnuais, excecoesDias, horariosPorDia, configAlarme };
-  const codigo = btoa(encodeURIComponent(JSON.stringify(dados)));
-  navigator.clipboard.writeText(codigo).then(() => {
-    alert("Backup copiado! Cole esse código no WhatsApp ou Bloco de Notas para guardar.");
-  }).catch(() => prompt("Copie o código abaixo:", codigo));
-}
-
-function importarBackup() {
-  const codigo = prompt("Cole aqui o código de backup:");
-  if (!codigo) return;
-  try {
-    const dados = JSON.parse(decodeURIComponent(atob(codigo.trim())));
-    if (dados.regrasAnuais) regrasAnuais = dados.regrasAnuais;
-    if (dados.excecoesDias) excecoesDias = dados.excecoesDias;
-    if (dados.horariosPorDia) horariosPorDia = dados.horariosPorDia;
-    if (dados.configAlarme) configAlarme = dados.configAlarme;
-    salvarDados();
-    localStorage.setItem("meus_horarios_semana_v1", JSON.stringify(horariosPorDia));
-    localStorage.setItem("minha_config_alarme_v1", JSON.stringify(configAlarme));
-    renderizarCalendario();
-    selecionarDiaPonto(diaPontoSelecionado);
-    carregarConfigGeralAlarme();
-    alert("Backup restaurado com sucesso!");
-  } catch (e) {
-    alert("Código inválido.");
   }
 }
 
@@ -259,11 +132,11 @@ function salvarHorariosPonto() {
 
 function copiarParaTodosOsDias() {
   const nomeDia = nomesDiasSemana[diaPontoSelecionado];
-  if (confirm(`Copiar os horários de ${nomeDia} para TODOS os dias da semana?`)) {
+  if (confirm(`Deseja copiar os horários de ${nomeDia} para TODOS os outros dias da semana?`)) {
     const atual = horariosPorDia[diaPontoSelecionado];
     for (let i = 0; i <= 6; i++) horariosPorDia[i] = { ...atual };
     localStorage.setItem("meus_horarios_semana_v1", JSON.stringify(horariosPorDia));
-    alert("Horários copiados!");
+    alert("Horários copiados com sucesso!");
   }
 }
 
@@ -280,12 +153,13 @@ function salvarConfigGeralAlarme() {
   localStorage.setItem("minha_config_alarme_v1", JSON.stringify(configAlarme));
 }
 
-let intervaloSom = null, audioCtx = null;
+let intervaloSom = null;
+let audioCtx = null;
 
-function emitirBipeEVibracao() {
-  if ("vibrate" in navigator) navigator.vibrate([400, 150, 400]);
+function emitirBipe() {
   if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-  const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
   osc.type = "sine";
   osc.frequency.setValueAtTime(880, audioCtx.currentTime);
   osc.frequency.setValueAtTime(1100, audioCtx.currentTime + 0.15);
@@ -300,15 +174,14 @@ function emitirBipeEVibracao() {
 function tocarAlarme(mensagem) {
   document.getElementById("modal-titulo").textContent = mensagem;
   document.getElementById("modal-alarme").classList.remove("oculto");
-  emitirBipeEVibracao();
+  emitirBipe();
   if (intervaloSom) clearInterval(intervaloSom);
-  intervaloSom = setInterval(emitirBipeEVibracao, 1200);
+  intervaloSom = setInterval(emitirBipe, 1000);
 }
 
 function pararAlarme() {
   document.getElementById("modal-alarme").classList.add("oculto");
   if (intervaloSom) { clearInterval(intervaloSom); intervaloSom = null; }
-  if ("vibrate" in navigator) navigator.vibrate(0);
 }
 
 let ultimoMinutoTocado = "";
@@ -352,338 +225,3 @@ selecionarDiaPonto(diaPontoSelecionado);
 carregarConfigGeralAlarme();
 setInterval(atualizarRelogioEVerificarAlarme, 1000);
 atualizarRelogioEVerificarAlarme();
-// --- REGISTRO DE PONTO REAL E CÁLCULO DE BANCO DE HORAS ---
-let registrosPonto = JSON.parse(localStorage.getItem("meus_registros_ponto_v1")) || {};
-
-function horaParaMinutos(hhmm) {
-  if (!hhmm || !hhmm.includes(":")) return null;
-  const [h, m] = hhmm.split(":").map(Number);
-  return h * 60 + m;
-}
-
-function minutosParaTexto(min, mostrarSinal = true) {
-  const sinal = min > 0 ? "+" : (min < 0 ? "-" : "");
-  const abs = Math.abs(min);
-  const h = String(Math.floor(abs / 60)).padStart(2, '0');
-  const m = String(abs % 60).padStart(2, '0');
-  return `${mostrarSinal ? sinal : ""}${h}h ${m}m`;
-}
-
-function calcularMinutosTrabalhados(reg) {
-  const ent = horaParaMinutos(reg.entrada);
-  const saiInt = horaParaMinutos(reg.saidaIntervalo);
-  const volInt = horaParaMinutos(reg.voltaIntervalo);
-  const sai = horaParaMinutos(reg.saida);
-
-  if (ent !== null && saiInt !== null && volInt !== null && sai !== null) {
-    return (saiInt - ent) + (sai - volInt);
-  }
-  if (ent !== null && sai !== null) {
-    return sai - ent;
-  }
-  return null;
-}
-
-function registrarBatidaHoje() {
-  const agora = new Date();
-  const chaveHoje = formatarChaveData(agora.getFullYear(), agora.getMonth(), agora.getDate());
-  const horaAtual = `${String(agora.getHours()).padStart(2, '0')}:${String(agora.getMinutes()).padStart(2, '0')}`;
-
-  if (!registrosPonto[chaveHoje]) registrosPonto[chaveHoje] = {};
-  const reg = registrosPonto[chaveHoje];
-
-  if (!reg.entrada) reg.entrada = horaAtual;
-  else if (!reg.saidaIntervalo) reg.saidaIntervalo = horaAtual;
-  else if (!reg.voltaIntervalo) reg.voltaIntervalo = horaAtual;
-  else if (!reg.saida) reg.saida = horaAtual;
-
-  if ("vibrate" in navigator) navigator.vibrate(50);
-  localStorage.setItem("meus_registros_ponto_v1", JSON.stringify(registrosPonto));
-  atualizarTelaRegistroPonto();
-}
-
-function desfazerUltimaBatida() {
-  const agora = new Date();
-  const chaveHoje = formatarChaveData(agora.getFullYear(), agora.getMonth(), agora.getDate());
-  const reg = registrosPonto[chaveHoje];
-  if (!reg) return;
-
-  if (reg.saida) delete reg.saida;
-  else if (reg.voltaIntervalo) delete reg.voltaIntervalo;
-  else if (reg.saidaIntervalo) delete reg.saidaIntervalo;
-  else if (reg.entrada) delete registrosPonto[chaveHoje];
-
-  localStorage.setItem("meus_registros_ponto_v1", JSON.stringify(registrosPonto));
-  atualizarTelaRegistroPonto();
-}
-
-function atualizarTelaRegistroPonto() {
-  const agora = new Date();
-  const chaveHoje = formatarChaveData(agora.getFullYear(), agora.getMonth(), agora.getDate());
-  const regHoje = registrosPonto[chaveHoje] || {};
-
-  document.getElementById("reg-entrada").textContent = regHoje.entrada || "--:--";
-  document.getElementById("reg-saida-int").textContent = regHoje.saidaIntervalo || "--:--";
-  document.getElementById("reg-volta-int").textContent = regHoje.voltaIntervalo || "--:--";
-  document.getElementById("reg-saida").textContent = regHoje.saida || "--:--";
-
-  const btnBater = document.getElementById("btn-bater-ponto");
-  btnBater.disabled = false;
-  if (!regHoje.entrada) btnBater.textContent = "🟢 Registrar Entrada";
-  else if (!regHoje.saidaIntervalo) btnBater.textContent = "🍽️ Registrar Saída Intervalo";
-  else if (!regHoje.voltaIntervalo) btnBater.textContent = "🔄 Registrar Volta Intervalo";
-  else if (!regHoje.saida) btnBater.textContent = "🏁 Registrar Saída";
-  else {
-    btnBater.textContent = "✅ Jornada de Hoje Concluída";
-    btnBater.disabled = true;
-  }
-
-  // Calcula saldo de hoje e banco total
-  let bancoTotalMinutos = 0;
-  const listaEl = document.getElementById("lista-historico");
-  listaEl.innerHTML = "";
-
-  const datasOrdenadas = Object.keys(registrosPonto).sort().reverse();
-
-  datasOrdenadas.forEach(dataStr => {
-    const r = registrosPonto[dataStr];
-    const [ano, mes, dia] = dataStr.split("-").map(Number);
-    const diaSemana = new Date(ano, mes - 1, dia).getDay();
-
-    const trabMin = calcularMinutosTrabalhados(r);
-    const metaMin = calcularMinutosTrabalhados(horariosPorDia[diaSemana]) || 480;
-    const saldoDia = trabMin !== null ? (trabMin - metaMin) : null;
-
-    if (saldoDia !== null) bancoTotalMinutos += saldoDia;
-
-    if (dataStr === chaveHoje) {
-      const badgeHoje = document.getElementById("saldo-hoje-badge");
-      if (saldoDia === null) {
-        badgeHoje.textContent = "Em andamento";
-        badgeHoje.className = "saldo-badge neutro";
-      } else {
-        badgeHoje.textContent = `Saldo: ${minutosParaTexto(saldoDia)}`;
-        badgeHoje.className = `saldo-badge ${saldoDia >= 0 ? "positivo" : "negativo"}`;
-      }
-    }
-
-    const item = document.createElement("div");
-    item.className = "hist-item";
-    const dataBR = `${String(dia).padStart(2, '0')}/${String(mes).padStart(2, '0')}/${ano}`;
-    const resumoBatidas = `${r.entrada || "--:--"} • ${r.saidaIntervalo || "--:--"} / ${r.voltaIntervalo || "--:--"} • ${r.saida || "--:--"}`;
-    const textoSaldo = saldoDia !== null ? minutosParaTexto(saldoDia) : "Incompleto";
-    const classeCor = saldoDia === null ? "neutro" : (saldoDia >= 0 ? "positivo" : "negativo");
-
-    item.innerHTML = `
-      <div class="hist-item-info">
-        <strong>${dataBR}</strong>
-        <small>${resumoBatidas}</small>
-      </div>
-      <span class="saldo-badge ${classeCor}">${textoSaldo}</span>
-    `;
-    listaEl.appendChild(item);
-  });
-
-  if (datasOrdenadas.length === 0) {
-    listaEl.innerHTML = `<small style="color:#94a3b8; text-align:center;">Nenhum ponto registrado ainda.</small>`;
-  }
-
-  const badgeTotal = document.getElementById("banco-total-badge");
-  badgeTotal.textContent = `Total: ${minutosParaTexto(bancoTotalMinutos)}`;
-  badgeTotal.className = `saldo-badge ${bancoTotalMinutos > 0 ? "positivo" : (bancoTotalMinutos < 0 ? "negativo" : "neutro")}`;
-}
-
-atualizarTelaRegistroPonto();
-// --- GERADOR DE IMAGEM E COMPARTILHAMENTO DA ESCALA ---
-async function compartilharEscalaImagem() {
-  const canvas = document.createElement("canvas");
-  const ctx = canvas.getContext("2d");
-
-  const largura = 720;
-  const altura = 860;
-  canvas.width = largura;
-  canvas.height = altura;
-
-  // Fundo escuro elegante
-  ctx.fillStyle = "#0f172a";
-  ctx.fillRect(0, 0, largura, altura);
-
-  // Cabeçalho
-  const nomeMes = new Date(anoExibido, mesExibido).toLocaleDateString("pt-BR", { month: "long", year: "numeric" });
-  ctx.fillStyle = "#38bdf8";
-  ctx.font = "bold 20px sans-serif";
-  ctx.fillText("MINHA ESCALA & FOLGAS", 48, 65);
-
-  ctx.fillStyle = "#f8fafc";
-  ctx.font = "bold 40px sans-serif";
-  ctx.fillText(nomeMes.charAt(0).toUpperCase() + nomeMes.slice(1), 48, 112);
-
-  // Legenda no topo
-  const legendas = [
-    { cor: "#475569", texto: "Útil" },
-    { cor: "#10b981", texto: "Folga" },
-    { cor: "#f43f5e", texto: "Feriado" }
-  ];
-  legendas.forEach((leg, idx) => {
-    const lx = 48 + idx * 140;
-    ctx.fillStyle = leg.cor;
-    ctx.beginPath();
-    ctx.arc(lx + 8, 152, 8, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = "#cbd5e1";
-    ctx.font = "600 20px sans-serif";
-    ctx.fillText(leg.texto, lx + 26, 159);
-  });
-
-  // Dias da semana
-  const diasSem = ["DOM", "SEG", "TER", "QUA", "QUI", "SEX", "SÁB"];
-  const margemX = 48;
-  const espaco = 8;
-  const tamCelula = (largura - margemX * 2 - espaco * 6) / 7;
-
-  ctx.fillStyle = "#94a3b8";
-  ctx.font = "bold 18px sans-serif";
-  ctx.textAlign = "center";
-  diasSem.forEach((d, i) => {
-    const cx = margemX + i * (tamCelula + espaco) + tamCelula / 2;
-    ctx.fillText(d, cx, 215);
-  });
-
-  // Grade dos dias
-  const primeiroDiaSemana = new Date(anoExibido, mesExibido, 1).getDay();
-  const totalDiasMes = new Date(anoExibido, mesExibido + 1, 0).getDate();
-  let uteis = 0, folgas = 0, feriados = 0;
-
-  let linha = 0;
-  let coluna = primeiroDiaSemana;
-
-  for (let dia = 1; dia <= totalDiasMes; dia++) {
-    const diaSemana = new Date(anoExibido, mesExibido, dia).getDay();
-    const status = obterStatusDia(anoExibido, mesExibido, dia, diaSemana);
-
-    if (status === "util") uteis++;
-    if (status === "folga") folgas++;
-    if (status === "feriado") feriados++;
-
-    const x = margemX + coluna * (tamCelula + espaco);
-    const y = 235 + linha * (tamCelula + espaco);
-
-    // Cor do quadradinho
-    if (status === "folga") ctx.fillStyle = "#10b981";
-    else if (status === "feriado") ctx.fillStyle = "#f43f5e";
-    else if (status === "fim-semana") ctx.fillStyle = "#334155";
-    else ctx.fillStyle = "#1e293b";
-
-    ctx.beginPath();
-    ctx.roundRect(x, y, tamCelula, tamCelula, 16);
-    ctx.fill();
-
-    // Número do dia
-    ctx.fillStyle = "#ffffff";
-    ctx.font = "bold 26px sans-serif";
-    ctx.fillText(String(dia), x + tamCelula / 2, y + tamCelula / 2 + 9);
-
-    coluna++;
-    if (coluna > 6) {
-      coluna = 0;
-      linha++;
-    }
-  }
-
-  // Resumo no rodapé da imagem
-  const rodapeY = 775;
-  ctx.textAlign = "left";
-  ctx.fillStyle = "#94a3b8";
-  ctx.font = "600 22px sans-serif";
-  ctx.fillText(`Dias Úteis: ${uteis}   •   Folgas: ${folgas}   •   Feriados: ${feriados}`, 48, rodapeY);
-
-  // Converte para arquivo PNG e abre o compartilhamento do celular
-  canvas.toBlob(async (blob) => {
-    const arquivo = new File([blob], `escala-${mesExibido + 1}-${anoExibido}.png`, { type: "image/png" });
-
-    if (navigator.canShare && navigator.canShare({ files: [arquivo] })) {
-      try {
-        await navigator.share({
-          title: `Minha Escala - ${nomeMes}`,
-          text: `Confira minha escala de ${nomeMes}:`,
-          files: [arquivo]
-        });
-        return;
-      } catch (err) {
-        // Usuário cancelou o compartilhamento
-      }
-    }
-
-    // Caso esteja no computador, faz o download direto da imagem PNG
-    const link = document.createElement("a");
-    link.href = URL.createObjectURL(blob);
-    link.download = `escala-${mesExibido + 1}-${anoExibido}.png`;
-    link.click();
-  }, "image/png");
-}
-
-// --- GERADOR AUTOMÁTICO DE ESCALAS (12x36, 6x1, 5x2) ---
-function inicializarDataGerador() {
-  const inputData = document.getElementById("data-inicio-folga");
-  if (inputData && !inputData.value) {
-    const hoje = new Date();
-    inputData.value = formatarChaveData(hoje.getFullYear(), hoje.getMonth(), hoje.getDate());
-  }
-}
-
-function gerarEscalaAutomatica() {
-  const tipo = document.getElementById("tipo-escala").value;
-  const dataRefStr = document.getElementById("data-inicio-folga").value;
-
-  if (!dataRefStr) {
-    alert("Selecione a data da sua primeira folga no calendário ao lado.");
-    return;
-  }
-
-  const [anoRef, mesRef, diaRef] = dataRefStr.split("-").map(Number);
-  const dataBase = new Date(anoRef, mesRef - 1, diaRef);
-  const fimDoAno = new Date(anoRef, 11, 31); // Até 31 de Dezembro daquele ano
-
-  if (!confirm(`Deseja preencher a escala ${tipo} a partir de ${String(diaRef).padStart(2,'0')}/${String(mesRef).padStart(2,'0')}/${anoRef} até o fim do ano?`)) {
-    return;
-  }
-
-  // Limpa regras antigas desse ano para não conflitar
-  for (let d = 0; d <= 6; d++) {
-    delete regrasAnuais[`${anoRef}-${d}`];
-  }
-
-  if (tipo === "5x2") {
-    // 5x2 padrão: Sábado (6) e Domingo (0) como folga no ano
-    regrasAnuais[`${anoRef}-0`] = "folga";
-    regrasAnuais[`${anoRef}-6`] = "folga";
-  } else {
-    // Ciclo contínuo (12x36 = ciclo de 2 dias; 6x1 = ciclo de 7 dias)
-    const tamanhoCiclo = tipo === "12x36" ? 2 : 7;
-    let cursor = new Date(dataBase);
-    let contadorDias = 0;
-
-    while (cursor <= fimDoAno) {
-      const chave = formatarChaveData(cursor.getFullYear(), cursor.getMonth(), cursor.getDate());
-      const ehFeriadoOficial = obterNomeFeriado(cursor.getFullYear(), cursor.getMonth(), cursor.getDate());
-
-      if (contadorDias % tamanhoCiclo === 0) {
-        excecoesDias[chave] = "folga"; // Dia de folga no ciclo
-      } else if (!ehFeriadoOficial) {
-        excecoesDias[chave] = "util"; // Dia de trabalho (mantém feriado se houver)
-      }
-
-      cursor.setDate(cursor.getDate() + 1);
-      contadorDias++;
-    }
-  }
-
-  if ("vibrate" in navigator) navigator.vibrate([50, 50, 50]);
-  salvarDados();
-  mesExibido = mesRef - 1;
-  anoExibido = anoRef;
-  renderizarCalendario();
-  alert(`Escala ${tipo} gerada com sucesso até Dezembro de ${anoRef}!`);
-}
-
-inicializarDataGerador();
