@@ -1013,12 +1013,7 @@ body.tema-claro .aviso-textarea {
   border-color: #94a3b8;
   color: #0284c7;
 }
-/* --- PAINEL EDGE LATERAL (4 ATALHOS) --- */
-html, body {
-  overflow-x: hidden;
-  width: 100%;
-}
-
+/* --- PAINEL EDGE NA BORDA ESQUERDA --- */
 .edge-backdrop {
   position: fixed;
   inset: 0;
@@ -1028,10 +1023,12 @@ html, body {
   z-index: 900;
 }
 
+/* Abinha translúcida na borda esquerda */
 .edge-handle {
   position: fixed;
-  top: 50%;
-  right: 0;
+  top: 25%;
+  left: 0;
+  right: auto;
   transform: translateY(-50%);
   width: 16px;
   height: 92px;
@@ -1039,18 +1036,19 @@ html, body {
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
   border: 1px solid rgba(255, 255, 255, 0.35);
-  border-right: none;
-  border-radius: 14px 0 0 14px;
+  border-left: none;
+  border-radius: 0 14px 14px 0;
   cursor: pointer;
   z-index: 960;
-  box-shadow: -4px 0 15px rgba(0, 0, 0, 0.35);
+  box-shadow: 4px 0 15px rgba(0, 0, 0, 0.35);
 }
 
 .edge-handle::after {
   content: "";
   position: absolute;
   top: 50%;
-  left: 6px;
+  right: 6px;
+  left: auto;
   transform: translateY(-50%);
   width: 3px;
   height: 36px;
@@ -1058,11 +1056,13 @@ html, body {
   border-radius: 4px;
 }
 
+/* Gaveta escondida na esquerda e deslizando para a direita ao abrir */
 .edge-container {
   position: fixed;
   top: 50%;
-  right: 0;
-  transform: translate(110%, -50%);
+  left: 0;
+  right: auto;
+  transform: translate(-110%, -50%);
   z-index: 970;
   transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
 }
@@ -1071,16 +1071,17 @@ html, body {
   transform: translate(0, -50%);
 }
 
+/* Cantos arredondados virados para dentro da tela (lado direito da gaveta) */
 .edge-drawer {
   width: 195px;
   background: rgba(30, 41, 59, 0.94);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
   border: 1px solid rgba(255, 255, 255, 0.15);
-  border-right: none;
-  border-radius: 24px 0 0 24px;
+  border-left: none;
+  border-radius: 0 24px 24px 0;
   padding: 16px 14px;
-  box-shadow: -15px 0 40px rgba(0, 0, 0, 0.6);
+  box-shadow: 15px 0 40px rgba(0, 0, 0, 0.6);
   display: flex;
   flex-direction: column;
   gap: 14px;
