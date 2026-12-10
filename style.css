@@ -603,3 +603,46 @@ button.nav-btn:active {
   font-weight: 700;
   cursor: pointer;
 }
+/* --- FORÇA EXIBIÇÃO DOS QUADRADINHOS NO CELULAR --- */
+.grid-dias {
+  display: grid !important;
+  grid-template-columns: repeat(7, 1fr) !important;
+  gap: 6px !important;
+  width: 100% !important;
+}
+
+.dia {
+  min-height: 38px !important;
+  aspect-ratio: 1 / 1 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  border-radius: 12px !important;
+  font-weight: 700 !important;
+  font-size: 0.9rem !important;
+  color: #f8fafc;
+}
+
+.dia.util {
+  background: rgba(255, 255, 255, 0.06) !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+}
+
+.dia.fim-semana {
+  background: rgba(255, 255, 255, 0.12) !important;
+}
+
+.dia.folga {
+  background: linear-gradient(135deg, #10b981 0%, #059669 100%) !important;
+  color: #ffffff !important;
+}
+
+.dia.feriado {
+  background: linear-gradient(135deg, #f43f5e 0%, #e11d48 100%) !important;
+  color: #ffffff !important;
+}
+
+.dia.vazio {
+  background: transparent !important;
+  border: none !important;
+}
