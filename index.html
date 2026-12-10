@@ -73,6 +73,24 @@
   <!-- TELA 2: HORÁRIO DE PONTO & ALARME POR DIA DA SEMANA -->
   <div id="tela-ponto" class="tela-conteudo oculto">
     <div class="relogio-box">
+       <!-- Registro de Ponto Real -->
+    <div class="registro-box">
+      <div class="registro-topo">
+        <span class="seletor-titulo">Registro de Hoje</span>
+        <span id="saldo-hoje-badge" class="saldo-badge neutro">Saldo: 00h 00m</span>
+      </div>
+      
+      <div class="batidas-hoje-grid">
+        <div class="batida-card"><span>Entrada</span><strong id="reg-entrada">--:--</strong></div>
+        <div class="batida-card"><span>Intervalo</span><strong id="reg-saida-int">--:--</strong></div>
+        <div class="batida-card"><span>Volta</span><strong id="reg-volta-int">--:--</strong></div>
+        <div class="batida-card"><span>Saída</span><strong id="reg-saida">--:--</strong></div>
+      </div>
+
+      <div class="registro-acoes">
+        <button id="btn-bater-ponto" class="btn-bater" onclick="registrarBatidaHoje()">⏱️ Registrar Entrada</button>
+        <button class="btn-desfazer" onclick="desfazerUltimaBatida()" title="Desfazer última batida">↩️</button>
+      </div>
       <span class="subtitulo" id="dia-hoje-label">Hoje</span>
       <div id="relogio-vivo" class="relogio-digital">00:00:00</div>
       <div id="proximo-ponto-info" class="proximo-info">Monitorando horários</div>
@@ -152,6 +170,14 @@
     </div>
 
     <button class="btn-testar-som" onclick="tocarAlarme('Teste de Alarme!')">🔔 Testar som do alarme</button>
+    <!-- Histórico e Banco de Horas Acumulado -->
+    <div class="historico-box">
+      <div class="historico-header">
+        <strong>📊 Histórico & Banco de Horas</strong>
+        <span id="banco-total-badge" class="saldo-badge neutro">Total: 00h 00m</span>
+      </div>
+      <div id="lista-historico" class="lista-historico"></div>
+    </div>
   </div>
 </div>
 
