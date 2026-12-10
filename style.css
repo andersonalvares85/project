@@ -1042,7 +1042,7 @@ body.tema-claro .aviso-textarea {
   z-index: 960;
   opacity: 0.45;
   transition: opacity 0.25s ease, width 0.2s ease, background 0.2s ease;
-  touch-action: pan-y;
+  touch-action: none;
 }
 
 /* Barrinha interna da aba */

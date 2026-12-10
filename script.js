@@ -903,41 +903,46 @@ async function importarBackup() {
     mostrarAviso("Código Inválido", "Não foi possível ler esse backup. Confira se você copiou o código inteiro sem espaços extras.", "⚠️");
   }
 }
-// --- CONTROLE DO PAINEL EDGE (4 ATALHOS) ---
+// --- CONTROLE DO PAINEL EDGE (TOQUE E ARRASTE) ---
 function abrirPainelEdge() {
-  document.getElementById("edge-container").classList.add("aberto");
-  document.getElementById("edge-backdrop").classList.remove("oculto");
+  const container = document.getElementById("edge-container");
+  const backdrop = document.getElementById("edge-backdrop");
+  if (container) container.classList.add("aberto");
+  if (backdrop) backdrop.classList.remove("oculto");
   if ("vibrate" in navigator) navigator.vibrate(25);
 }
 
 function fecharPainelEdge() {
-  document.getElementById("edge-container").classList.remove("aberto");
-  document.getElementById("edge-backdrop").classList.add("oculto");
+  const container = document.getElementById("edge-container");
+  const backdrop = document.getElementById("edge-backdrop");
+  if (container) container.classList.remove("aberto");
+  if (backdrop) backdrop.classList.add("oculto");
 }
 
 function alternarPainelEdge() {
   const container = document.getElementById("edge-container");
-  if (container.classList.contains("aberto")) fecharPainelEdge();
+  if (container && container.classList.contains("aberto")) fecharPainelEdge();
   else abrirPainelEdge();
 }
 
 function acaoEdge(tipo) {
   fecharPainelEdge();
-  if (tipo === "tema") {
-    if (typeof alternarTema === "function") alternarTema();
-  } else if (tipo === "compartilhar") {
-    if (typeof compartilharEscalaImagem === "function") compartilharEscalaImagem();
-  } else if (tipo === "copiar_backup") {
-    exportarBackup();
-  } else if (tipo === "restaurar_backup") {
-    importarBackup();
-  }
+  if (tipo === "tema" && typeof alternarTema === "function") alternarTema();
+  else if (tipo === "compartilhar" && typeof compartilharEscalaImagem === "function") compartilharEscalaImagem();
+  else if (tipo === "copiar_backup" && typeof exportarBackup === "function") exportarBackup();
+  else if (tipo === "restaurar_backup" && typeof importarBackup === "function") importarBackup();
 }
 
-(function configurarGestoEdge() {
+document.addEventListener("DOMContentLoaded", () => {
   const handle = document.getElementById("edge-handle");
   if (!handle) return;
+
   let inicioX = 0;
+
+  handle.addEventListener("click", (e) => {
+    e.preventDefault();
+    abrirPainelEdge();
+  });
 
   handle.addEventListener("touchstart", (e) => {
     inicioX = e.touches[0].clientX;
@@ -945,29 +950,17 @@ function acaoEdge(tipo) {
 
   handle.addEventListener("touchmove", (e) => {
     const atualX = e.touches[0].clientX;
-    if (inicioX - atualX > 25) abrirPainelEdge();
+    if (inicioX - atualX > 12) {
+      abrirPainelEdge();
+    }
   }, { passive: true });
-})();
-(function configurarGestoEdge() {
+});
+// Garante ativação imediata mesmo se a página já carregou
+(function() {
   const handle = document.getElementById("edge-handle");
   if (!handle) return;
   let inicioX = 0;
-  let arrastando = false;
-
-  handle.addEventListener("pointerdown", (e) => {
-    inicioX = e.clientX;
-    arrastando = true;
-  });
-
-  window.addEventListener("pointermove", (e) => {
-    if (!arrastando) return;
-    if (inicioX - e.clientX > 15) {
-      arrastando = false;
-      abrirPainelEdge();
-    }
-  });
-
-  window.addEventListener("pointerup", () => {
-    arrastando = false;
-  });
+  handle.onclick = () => abrirPainelEdge();
+  handle.ontouchstart = (e) => { inicioX = e.touches[0].clientX; };
+  handle.ontouchmove = (e) => { if (inicioX - e.touches[0].clientX > 12) abrirPainelEdge(); };
 })();
