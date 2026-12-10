@@ -551,3 +551,26 @@ button.nav-btn:active {
   background: rgba(255, 255, 255, 0.12);
   color: var(--text-main);
 }
+/* --- LISTA COM NOMES DOS FERIADOS DO MÊS --- */
+.lista-feriados {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.feriado-tag {
+  background: rgba(244, 63, 94, 0.12);
+  border: 1px solid rgba(244, 63, 94, 0.3);
+  color: #fda4af;
+  padding: 8px 12px;
+  border-radius: 12px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.feriado-tag strong {
+  color: #ffffff;
+}
