@@ -1013,56 +1013,67 @@ body.tema-claro .aviso-textarea {
   border-color: #94a3b8;
   color: #0284c7;
 }
-/* --- PAINEL EDGE NA BORDA ESQUERDA --- */
+/* --- PAINEL EDGE NA BORDA DIREITA (DISCRETO E TRANSLÚCIDO) --- */
 .edge-backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(9, 13, 22, 0.6);
+  background: rgba(9, 13, 22, 0.55);
   backdrop-filter: blur(4px);
   -webkit-backdrop-filter: blur(4px);
   z-index: 900;
 }
 
-/* Abinha translúcida na borda esquerda */
+/* Abinha translúcida e discreta quando não acionada */
 .edge-handle {
   position: fixed;
-  top: 25%;
-  left: 0;
-  right: auto;
+  top: 45%;
+  right: 0;
+  left: auto;
   transform: translateY(-50%);
-  width: 16px;
-  height: 92px;
-  background: rgba(56, 189, 248, 0.5);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  border: 1px solid rgba(255, 255, 255, 0.35);
-  border-left: none;
-  border-radius: 0 14px 14px 0;
+  width: 14px;
+  height: 88px;
+  background: rgba(56, 189, 248, 0.18);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-right: none;
+  border-radius: 14px 0 0 14px;
   cursor: pointer;
   z-index: 960;
-  box-shadow: 4px 0 15px rgba(0, 0, 0, 0.35);
+  opacity: 0.45;
+  transition: opacity 0.25s ease, width 0.2s ease, background 0.2s ease;
+  touch-action: pan-y;
 }
 
+/* Barrinha interna da aba */
 .edge-handle::after {
   content: "";
   position: absolute;
   top: 50%;
-  right: 6px;
-  left: auto;
+  left: 5px;
   transform: translateY(-50%);
   width: 3px;
-  height: 36px;
-  background: rgba(255, 255, 255, 0.85);
+  height: 34px;
+  background: rgba(255, 255, 255, 0.65);
   border-radius: 4px;
 }
 
-/* Gaveta escondida na esquerda e deslizando para a direita ao abrir */
+/* Acende quando o usuário passa o mouse ou toca nela */
+.edge-handle:hover,
+.edge-handle:active {
+  opacity: 1;
+  width: 18px;
+  background: rgba(56, 189, 248, 0.55);
+  box-shadow: -4px 0 15px rgba(56, 189, 248, 0.35);
+}
+
+/* Gaveta escondida na direita e deslizando para a esquerda ao abrir */
 .edge-container {
   position: fixed;
-  top: 50%;
-  left: 0;
-  right: auto;
-  transform: translate(-110%, -50%);
+  top: 45%;
+  right: 0;
+  left: auto;
+  transform: translate(110%, -50%);
   z-index: 970;
   transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
 }
@@ -1071,17 +1082,17 @@ body.tema-claro .aviso-textarea {
   transform: translate(0, -50%);
 }
 
-/* Cantos arredondados virados para dentro da tela (lado direito da gaveta) */
+/* Cantos arredondados virados para dentro da tela (lado esquerdo da gaveta) */
 .edge-drawer {
   width: 195px;
   background: rgba(30, 41, 59, 0.94);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
   border: 1px solid rgba(255, 255, 255, 0.15);
-  border-left: none;
-  border-radius: 0 24px 24px 0;
+  border-right: none;
+  border-radius: 24px 0 0 24px;
   padding: 16px 14px;
-  box-shadow: 15px 0 40px rgba(0, 0, 0, 0.6);
+  box-shadow: -15px 0 40px rgba(0, 0, 0, 0.6);
   display: flex;
   flex-direction: column;
   gap: 14px;
@@ -1123,6 +1134,11 @@ body.tema-claro .aviso-textarea {
   align-items: center;
   gap: 6px;
   cursor: pointer;
+  transition: transform 0.12s ease;
+}
+
+.edge-item:active {
+  transform: scale(0.92);
 }
 
 .edge-ico {
@@ -1140,6 +1156,16 @@ body.tema-claro .aviso-textarea {
   font-weight: 700;
   color: #f8fafc;
   text-align: center;
+}
+
+/* Adaptação para o Modo Claro */
+body.tema-claro .edge-handle {
+  background: rgba(2, 132, 199, 0.25);
+  border-color: rgba(15, 23, 42, 0.2);
+}
+
+body.tema-claro .edge-handle::after {
+  background: rgba(15, 23, 42, 0.5);
 }
 
 body.tema-claro .edge-drawer {
