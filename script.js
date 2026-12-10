@@ -948,3 +948,26 @@ function acaoEdge(tipo) {
     if (inicioX - atualX > 25) abrirPainelEdge();
   }, { passive: true });
 })();
+(function configurarGestoEdge() {
+  const handle = document.getElementById("edge-handle");
+  if (!handle) return;
+  let inicioX = 0;
+  let arrastando = false;
+
+  handle.addEventListener("pointerdown", (e) => {
+    inicioX = e.clientX;
+    arrastando = true;
+  });
+
+  window.addEventListener("pointermove", (e) => {
+    if (!arrastando) return;
+    if (inicioX - e.clientX > 15) {
+      arrastando = false;
+      abrirPainelEdge();
+    }
+  });
+
+  window.addEventListener("pointerup", () => {
+    arrastando = false;
+  });
+})();
