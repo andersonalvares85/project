@@ -620,3 +620,84 @@ async function compartilharEscalaImagem() {
     link.click();
   }, "image/png");
 }
+// --- GERADOR AUTOMÁTICO DE ESCALAS (12x36, 6x1, 5x2) ---
+function inicializarDataGerador() {
+  const inputData = document.getElementById("data-inicio-folga");
+  if (inputData && !inputData.value) {
+    const hoje = new Date();
+    inputData.value = formatarChaveData(hoje.getFullYear(), hoje.getMonth(), hoje.getDate());
+  }
+}
+
+function gerarEscalaAutomatica() {
+  const tipo = document.getElementById("tipo-escala").value;
+  const dataRefStr = document.getElementById("data-inicio-folga").value;
+
+  if (!dataRefStr) {
+    alert("Selecione a data da sua primeira folga no calendário ao lado.");
+    return;
+  }
+
+  const [anoRef, mesRef, diaRef] = dataRefStr.split("-").map(Number);
+  const dataBase = new Date(anoRef, mesRef - 1, diaRef);
+  const fimDoAno = new Date(anoRef, 11, 31); // Até 31 de Dezembro daquele ano
+
+  if (!confirm(`Deseja preencher a escala ${tipo} a partir de ${String(diaRef).padStart(2,'0')}/${String(mesRef).padStart(2,'0')}/${anoRef} até o fim do ano?`)) {
+    return;
+  }
+
+  // Limpa regras antigas desse ano para não conflitar
+  for (let d = 0; d <= 6; d++) {
+    delete regrasAnuais[`${anoRef}-${d}`];
+  }
+
+  if (tipo === "5x2") {
+    // 5x2 padrão: Sábado (6) e Domingo (0) como folga no ano
+    regrasAnuais[`${anoRef}-0`] = "folga";
+    regrasAnuais[`${anoRef}-6`] = "folga";
+  } else {
+    // Ciclo contínuo (12x36 = ciclo de 2 dias; 6x1 = ciclo de 7 dias)
+    const tamanhoCiclo = tipo === "12x36" ? 2 : 7;
+    let cursor = new Date(dataBase);
+    let contadorDias = 0;
+
+    while (cursor <= fimDoAno) {
+      const chave = formatarChaveData(cursor.getFullYear(), cursor.getMonth(), cursor.getDate());
+      const ehFeriadoOficial = obterNomeFeriado(cursor.getFullYear(), cursor.getMonth(), cursor.getDate());
+
+      if (contadorDias % tamanhoCiclo === 0) {
+        excecoesDias[chave] = "folga"; // Dia de folga no ciclo
+      } else if (!ehFeriadoOficial) {
+        excecoesDias[chave] = "util"; // Dia de trabalho (mantém feriado se houver)
+      }
+
+      cursor.setDate(cursor.getDate() + 1);
+      contadorDias++;
+    }
+  }
+
+  if ("vibrate" in navigator) navigator.vibrate([50, 50, 50]);
+  salvarDados();
+  mesExibido = mesRef - 1;
+  anoExibido = anoRef;
+  renderizarCalendario();
+  alert(`Escala ${tipo} gerada com sucesso até Dezembro de ${anoRef}!`);
+}
+
+inicializarDataGerador();
+// --- ALTERNADOR DE TEMA CLARO / ESCURO ---
+function aplicarTemaSalvo() {
+  const tema = localStorage.getItem("meu_tema_app_v1") || "escuro";
+  const ehClaro = (tema === "claro");
+  document.body.classList.toggle("tema-claro", ehClaro);
+  const btn = document.getElementById("btn-tema");
+  if (btn) btn.textContent = ehClaro ? "🌙" : "☀️";
+}
+
+function alternarTema() {
+  const ehClaroAtual = document.body.classList.contains("tema-claro");
+  const novoTema = ehClaroAtual ? "escuro" : "claro";
+  localStorage.setItem("meu_tema_app_v1", novoTema);
+  if ("vibrate" in navigator) navigator.vibrate(30);
+  aplicarTemaSalvo();
+}
