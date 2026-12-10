@@ -493,3 +493,130 @@ function atualizarTelaRegistroPonto() {
 }
 
 atualizarTelaRegistroPonto();
+// --- GERADOR DE IMAGEM E COMPARTILHAMENTO DA ESCALA ---
+async function compartilharEscalaImagem() {
+  const canvas = document.createElement("canvas");
+  const ctx = canvas.getContext("2d");
+
+  const largura = 720;
+  const altura = 860;
+  canvas.width = largura;
+  canvas.height = altura;
+
+  // Fundo escuro elegante
+  ctx.fillStyle = "#0f172a";
+  ctx.fillRect(0, 0, largura, altura);
+
+  // Cabeçalho
+  const nomeMes = new Date(anoExibido, mesExibido).toLocaleDateString("pt-BR", { month: "long", year: "numeric" });
+  ctx.fillStyle = "#38bdf8";
+  ctx.font = "bold 20px sans-serif";
+  ctx.fillText("MINHA ESCALA & FOLGAS", 48, 65);
+
+  ctx.fillStyle = "#f8fafc";
+  ctx.font = "bold 40px sans-serif";
+  ctx.fillText(nomeMes.charAt(0).toUpperCase() + nomeMes.slice(1), 48, 112);
+
+  // Legenda no topo
+  const legendas = [
+    { cor: "#475569", texto: "Útil" },
+    { cor: "#10b981", texto: "Folga" },
+    { cor: "#f43f5e", texto: "Feriado" }
+  ];
+  legendas.forEach((leg, idx) => {
+    const lx = 48 + idx * 140;
+    ctx.fillStyle = leg.cor;
+    ctx.beginPath();
+    ctx.arc(lx + 8, 152, 8, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "#cbd5e1";
+    ctx.font = "600 20px sans-serif";
+    ctx.fillText(leg.texto, lx + 26, 159);
+  });
+
+  // Dias da semana
+  const diasSem = ["DOM", "SEG", "TER", "QUA", "QUI", "SEX", "SÁB"];
+  const margemX = 48;
+  const espaco = 8;
+  const tamCelula = (largura - margemX * 2 - espaco * 6) / 7;
+
+  ctx.fillStyle = "#94a3b8";
+  ctx.font = "bold 18px sans-serif";
+  ctx.textAlign = "center";
+  diasSem.forEach((d, i) => {
+    const cx = margemX + i * (tamCelula + espaco) + tamCelula / 2;
+    ctx.fillText(d, cx, 215);
+  });
+
+  // Grade dos dias
+  const primeiroDiaSemana = new Date(anoExibido, mesExibido, 1).getDay();
+  const totalDiasMes = new Date(anoExibido, mesExibido + 1, 0).getDate();
+  let uteis = 0, folgas = 0, feriados = 0;
+
+  let linha = 0;
+  let coluna = primeiroDiaSemana;
+
+  for (let dia = 1; dia <= totalDiasMes; dia++) {
+    const diaSemana = new Date(anoExibido, mesExibido, dia).getDay();
+    const status = obterStatusDia(anoExibido, mesExibido, dia, diaSemana);
+
+    if (status === "util") uteis++;
+    if (status === "folga") folgas++;
+    if (status === "feriado") feriados++;
+
+    const x = margemX + coluna * (tamCelula + espaco);
+    const y = 235 + linha * (tamCelula + espaco);
+
+    // Cor do quadradinho
+    if (status === "folga") ctx.fillStyle = "#10b981";
+    else if (status === "feriado") ctx.fillStyle = "#f43f5e";
+    else if (status === "fim-semana") ctx.fillStyle = "#334155";
+    else ctx.fillStyle = "#1e293b";
+
+    ctx.beginPath();
+    ctx.roundRect(x, y, tamCelula, tamCelula, 16);
+    ctx.fill();
+
+    // Número do dia
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "bold 26px sans-serif";
+    ctx.fillText(String(dia), x + tamCelula / 2, y + tamCelula / 2 + 9);
+
+    coluna++;
+    if (coluna > 6) {
+      coluna = 0;
+      linha++;
+    }
+  }
+
+  // Resumo no rodapé da imagem
+  const rodapeY = 775;
+  ctx.textAlign = "left";
+  ctx.fillStyle = "#94a3b8";
+  ctx.font = "600 22px sans-serif";
+  ctx.fillText(`Dias Úteis: ${uteis}   •   Folgas: ${folgas}   •   Feriados: ${feriados}`, 48, rodapeY);
+
+  // Converte para arquivo PNG e abre o compartilhamento do celular
+  canvas.toBlob(async (blob) => {
+    const arquivo = new File([blob], `escala-${mesExibido + 1}-${anoExibido}.png`, { type: "image/png" });
+
+    if (navigator.canShare && navigator.canShare({ files: [arquivo] })) {
+      try {
+        await navigator.share({
+          title: `Minha Escala - ${nomeMes}`,
+          text: `Confira minha escala de ${nomeMes}:`,
+          files: [arquivo]
+        });
+        return;
+      } catch (err) {
+        // Usuário cancelou o compartilhamento
+      }
+    }
+
+    // Caso esteja no computador, faz o download direto da imagem PNG
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(blob);
+    link.download = `escala-${mesExibido + 1}-${anoExibido}.png`;
+    link.click();
+  }, "image/png");
+}
