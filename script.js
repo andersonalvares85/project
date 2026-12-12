@@ -838,51 +838,6 @@ async function copiarParaTodosOsDias() {
   }
 }
 
-async function gerarEscalaAutomatica() {
-  const tipo = document.getElementById("tipo-escala").value;
-  const dataRefStr = document.getElementById("data-inicio-folga").value;
-
-  if (!dataRefStr) {
-    mostrarAviso("Data Necessária", "Escolha a data da sua primeira folga antes de gerar a escala.", "📅");
-    return;
-  }
-
-  const [anoRef, mesRef, diaRef] = dataRefStr.split("-").map(Number);
-  const ok = await pedirConfirmacao(
-    `Gerar Escala ${tipo}`,
-    `Preencher automaticamente a partir de ${String(diaRef).padStart(2,'0')}/${String(mesRef).padStart(2,'0')}/${anoRef} até dezembro?`,
-    "⚙️"
-  );
-  if (!ok) return;
-
-  for (let d = 0; d <= 6; d++) delete regrasAnuais[`${anoRef}-${d}`];
-
-  if (tipo === "5x2") {
-    regrasAnuais[`${anoRef}-0`] = "folga";
-    regrasAnuais[`${anoRef}-6`] = "folga";
-  } else {
-    const tamanhoCiclo = tipo === "12x36" ? 2 : 7;
-    let cursor = new Date(anoRef, mesRef - 1, diaRef);
-    const fimDoAno = new Date(anoRef, 11, 31);
-    let contadorDias = 0;
-
-    while (cursor <= fimDoAno) {
-      const chave = formatarChaveData(cursor.getFullYear(), cursor.getMonth(), cursor.getDate());
-      const ehFeriadoOficial = obterNomeFeriado(cursor.getFullYear(), cursor.getMonth(), cursor.getDate());
-      if (contadorDias % tamanhoCiclo === 0) excecoesDias[chave] = "folga";
-      else if (!ehFeriadoOficial) excecoesDias[chave] = "util";
-      cursor.setDate(cursor.getDate() + 1);
-      contadorDias++;
-    }
-  }
-
-  if ("vibrate" in navigator) navigator.vibrate([50, 50, 50]);
-  salvarDados();
-  mesExibido = mesRef - 1;
-  anoExibido = anoRef;
-  renderizarCalendario();
-  mostrarAviso("Escala Gerada!", `Sua escala ${tipo} foi preenchida até dezembro de ${anoRef}.`, "✨");
-}
 // --- CAMPO DE TEXTO PERSONALIZADO E RESTAURAÇÃO DE BACKUP ---
 function pedirTexto(titulo, mensagem, icone = "📥", placeholder = "Cole aqui...") {
   return new Promise((resolve) => {
